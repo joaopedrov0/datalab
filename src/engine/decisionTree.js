@@ -148,6 +148,13 @@ export function impurity(points = [], criterion = "gini") {
   return criterion === "entropy" ? shannonEntropy(points) : giniImpurity(points);
 }
 
+// Impureza de um nó binário em função da proporção p de uma das classes (para plotar curvas).
+export function binaryImpurity(p, criterion = "gini") {
+  if (criterion !== "entropy") return 2 * p * (1 - p);
+  if (p <= 0 || p >= 1) return 0;
+  return -(p * Math.log2(p) + (1 - p) * Math.log2(1 - p));
+}
+
 export function evaluateSplit(points, feature, threshold, criterion = "gini") {
   const left = [];
   const right = [];

@@ -19,6 +19,7 @@ import { renderAutoChapterToc } from "../../../components/ChapterToc.js";
 import { renderMath } from "../../../utils/mathRenderer.js";
 import { termHint, initGlossaryTooltips } from "../../../components/GlossaryTooltip.js";
 import { Icons } from "../../../components/Icons.js";
+import { resolveVariant, renderVariantSwitcher } from "../variants/index.js";
 
 function escapeHtml(str = "") {
   return String(str)
@@ -199,6 +200,10 @@ function renderPaginationBlock(chapterId) {
 }
 
 export function renderDecisionTreesChapter(container, axis, chapter) {
+  const variant = resolveVariant(globalThis.window?.location?.search);
+  // Hooks de renderização preenchidos pela variante ativa; vazio significa baseline vanilla.
+  const viz = {};
+
   container.innerHTML = `
     <div class="space-y-6">
       <!-- Breadcrumbs -->
@@ -216,6 +221,8 @@ export function renderDecisionTreesChapter(container, axis, chapter) {
           Experimental &bull; Interactive-First
         </span>
       </div>
+
+      ${renderVariantSwitcher(variant, chapter.id)}
 
       <!-- Layout Interno: Palco Principal + Sumário Direito Automático -->
       <div class="flex gap-8 items-start relative">
@@ -264,7 +271,7 @@ export function renderDecisionTreesChapter(container, axis, chapter) {
 
               <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
                 <p class="text-sm text-slate-600 dark:text-slate-400 max-w-2xl">
-                  Cada nó faz uma pergunta simples sobre um único eixo ($x_j \le s$), dividindo o plano em retângulos progressivamente mais puros. Escolha um eixo e aplique cortes — ou clique no gráfico para inserir novos pontos.
+                  Cada nó faz uma pergunta simples sobre um único eixo ($x_j \\le s$), dividindo o plano em retângulos progressivamente mais puros. Escolha um eixo e aplique cortes — ou clique no gráfico para inserir novos pontos.
                 </p>
                 <div class="px-3 py-1.5 rounded-lg bg-slate-100/80 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-mono shrink-0">
                   $$R_1(j, s) = \\{x \\mid x_j \\le s\\}, \\; R_2(j, s) = \\{x \\mid x_j > s\\}$$
@@ -344,7 +351,7 @@ export function renderDecisionTreesChapter(container, axis, chapter) {
 
               <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
                 <p class="text-sm text-slate-600 dark:text-slate-400 max-w-2xl">
-                  Deslize a barra de corte sobre as 20 amostras ordenadas (ou clique em qualquer bolinha para inverter sua classe) e veja em tempo real por que o algoritmo prefere cortes que maximizam o ganho $\Delta I$.
+                  Deslize a barra de corte sobre as 20 amostras ordenadas (ou clique em qualquer bolinha para inverter sua classe) e veja em tempo real por que o algoritmo prefere cortes que maximizam o ganho $\\Delta I$.
                 </p>
                 <div class="px-3 py-1.5 rounded-lg bg-slate-100/80 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-mono shrink-0">
                   $$G(S) = 1 - \\sum p_k^2 \\qquad H(S) = -\\sum p_k \\log_2 p_k$$
@@ -871,6 +878,19 @@ export function renderDecisionTreesChapter(container, axis, chapter) {
     const thrValEl = container.querySelector("#s1-threshold-val");
     if (thrValEl) thrValEl.textContent = s1Threshold.toFixed(2);
     if (statsEl) statsEl.textContent = `${s1Splits.length} corte(s) • ${leafCount} folha(s)`;
+    const canvas = container.querySelector("#s1-canvas");
+    if (viz.station1) {
+      viz.station1({
+        canvas,
+        treeBox,
+        root,
+        points: s1Points,
+        axis: s1Axis,
+        threshold: s1Threshold,
+        classNames: s1Dataset.classNames
+      });
+      return;
+    }
     if (treeBox) {
       treeBox.innerHTML = buildSvgTreeMarkup(root, {
         featureNames: ["X₁", "X₂"],
@@ -880,7 +900,6 @@ export function renderDecisionTreesChapter(container, axis, chapter) {
       });
     }
 
-    const canvas = container.querySelector("#s1-canvas");
     if (!canvas || typeof canvas.getContext !== "function") return;
     const ctx = canvas.getContext("2d");
     const w = canvas.width || 440;
@@ -945,15 +964,19 @@ export function renderDecisionTreesChapter(container, axis, chapter) {
     renderStation1();
   });
 
+  function syncS1AxisButtons() {
+    container.querySelectorAll(".s1-axis-btn").forEach(b => {
+      const active = b.getAttribute("data-s1-axis") === s1Axis;
+      b.className = active
+        ? "s1-axis-btn px-2.5 py-1.5 font-mono font-semibold bg-indigo-600 text-white"
+        : "s1-axis-btn px-2.5 py-1.5 font-mono font-medium bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300";
+    });
+  }
+
   container.querySelectorAll(".s1-axis-btn").forEach(btn => {
     btn.addEventListener("click", () => {
       s1Axis = btn.getAttribute("data-s1-axis");
-      container.querySelectorAll(".s1-axis-btn").forEach(b => {
-        const active = b.getAttribute("data-s1-axis") === s1Axis;
-        b.className = active
-          ? "s1-axis-btn px-2.5 py-1.5 font-mono font-semibold bg-indigo-600 text-white"
-          : "s1-axis-btn px-2.5 py-1.5 font-mono font-medium bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300";
-      });
+      syncS1AxisButtons();
       renderStation1();
     });
   });
@@ -1011,6 +1034,7 @@ export function renderDecisionTreesChapter(container, axis, chapter) {
       const slider = container.querySelector("#s1-threshold");
       if (slider) slider.value = String(Math.round(s1Threshold * 100));
       s1Splits.push({ leafId: targetLeaf.id, feature: best.feature, threshold: best.threshold });
+      syncS1AxisButtons();
       renderStation1();
     }
   });
@@ -1139,7 +1163,9 @@ export function renderDecisionTreesChapter(container, axis, chapter) {
         { p: rightP, label: "Dir", color: "#d97706" }
       ];
 
-      curveEl.innerHTML = `
+      if (viz.impurityCurve) {
+        viz.impurityCurve(curveEl, { markers, criterion: s2Criterion });
+      } else curveEl.innerHTML = `
         <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto block">
           <line x1="${px}" y1="${py + ph}" x2="${px + pw}" y2="${py + ph}" stroke="rgba(148,163,184,0.5)" />
           <line x1="${px}" y1="${py}" x2="${px}" y2="${py + ph}" stroke="rgba(148,163,184,0.5)" />
@@ -1168,7 +1194,9 @@ export function renderDecisionTreesChapter(container, axis, chapter) {
       const W = 380, H = 190, px = 32, py = 20, pw = W - px - 16, ph = H - py - 28;
       const maxG = Math.max(0.05, bestGain * 1.15);
       const barW = pw / 19 - 3;
-      gainEl.innerHTML = `
+      if (viz.gainChart) {
+        viz.gainChart(gainEl, { gains, cut: s2Cut, bestCut, bestGain });
+      } else gainEl.innerHTML = `
         <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto block">
           <line x1="${px}" y1="${py + ph}" x2="${px + pw}" y2="${py + ph}" stroke="rgba(148,163,184,0.5)" />
           ${gains.map((g, i) => {
@@ -1329,6 +1357,18 @@ export function renderDecisionTreesChapter(container, axis, chapter) {
       : `Nó ${node.id}: regra ${featName} ≤ ${node.threshold.toFixed(2)} | n=${node.counts.total} | Ganho=${node.gain.toFixed(3)}`;
   }
 
+  // Linked brushing compartilhado entre o baseline e as variantes de árvore
+  function hoverS3Node(nodeId) {
+    s3HoveredNodeId = nodeId;
+    drawStation3Canvas();
+    updateHoveredNodeInfo();
+    viz.s3Highlight?.(container.querySelector("#s3-tree-svg"), nodeId);
+  }
+
+  function toggleS3Node(nodeId) {
+    hoverS3Node(s3HoveredNodeId === nodeId ? null : nodeId);
+  }
+
   function renderStation3() {
     s3Tree = trainDecisionTree(s3Dataset.train, {
       maxDepth: s3MaxDepth,
@@ -1356,7 +1396,16 @@ export function renderDecisionTreesChapter(container, axis, chapter) {
     if (realDepthEl) realDepthEl.textContent = String(metrics.actualDepth);
 
     const treeContainer = container.querySelector("#s3-tree-svg");
-    if (treeContainer) {
+    if (treeContainer && viz.s3Tree) {
+      viz.s3Tree(treeContainer, {
+        tree: s3Tree,
+        featureNames: s3Dataset.featureNames,
+        classNames: s3Dataset.classNames,
+        selectedId: s3HoveredNodeId,
+        onHover: hoverS3Node,
+        onToggle: toggleS3Node
+      });
+    } else if (treeContainer) {
       treeContainer.innerHTML = buildSvgTreeMarkup(s3Tree, {
         featureNames: s3Dataset.featureNames,
         classNames: s3Dataset.classNames,
@@ -1367,21 +1416,9 @@ export function renderDecisionTreesChapter(container, axis, chapter) {
       });
       treeContainer.querySelectorAll("[data-tree-node]").forEach(g => {
         const nid = g.getAttribute("data-tree-node");
-        g.addEventListener("mouseenter", () => {
-          s3HoveredNodeId = nid;
-          drawStation3Canvas();
-          updateHoveredNodeInfo();
-        });
-        g.addEventListener("mouseleave", () => {
-          s3HoveredNodeId = null;
-          drawStation3Canvas();
-          updateHoveredNodeInfo();
-        });
-        g.addEventListener("click", () => {
-          s3HoveredNodeId = s3HoveredNodeId === nid ? null : nid;
-          drawStation3Canvas();
-          updateHoveredNodeInfo();
-        });
+        g.addEventListener("mouseenter", () => hoverS3Node(nid));
+        g.addEventListener("mouseleave", () => hoverS3Node(null));
+        g.addEventListener("click", () => toggleS3Node(nid));
       });
     }
 
@@ -1399,7 +1436,9 @@ export function renderDecisionTreesChapter(container, axis, chapter) {
       const trainPath = curve.map((c, i) => `${i === 0 ? "M" : "L"} ${toX(c.depth).toFixed(1)} ${toY(c.trainAcc).toFixed(1)}`).join(" ");
       const testPath = curve.map((c, i) => `${i === 0 ? "M" : "L"} ${toX(c.depth).toFixed(1)} ${toY(c.testAcc).toFixed(1)}`).join(" ");
 
-      curveEl.innerHTML = `
+      if (viz.depthCurve) {
+        viz.depthCurve(curveEl, { curve, depth: s3MaxDepth });
+      } else curveEl.innerHTML = `
         <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto block">
           <line x1="${px}" y1="${py + ph}" x2="${px + pw}" y2="${py + ph}" stroke="rgba(148,163,184,0.45)" />
           <line x1="${px}" y1="${py}" x2="${px}" y2="${py + ph}" stroke="rgba(148,163,184,0.45)" />
@@ -1601,11 +1640,36 @@ export function renderDecisionTreesChapter(container, axis, chapter) {
     });
   }
 
+  function renderAllStations() {
+    renderStation1();
+    renderStation2();
+    renderStation3();
+    renderStation4();
+  }
+
+  // O baseline aparece de imediato; a variante assume depois que a biblioteca é baixada.
+  async function activateVariant() {
+    const status = container.querySelector("#dt-variant-status");
+    if (status) status.textContent = "carregando biblioteca…";
+    try {
+      const { createAdapter } = await variant.load();
+      const { enhance, ...hooks } = await createAdapter();
+      if (container.isConnected === false) return;
+      Object.assign(viz, hooks);
+      renderAllStations();
+      enhance?.(container);
+      if (status) status.textContent = "• variante ativa";
+    } catch (err) {
+      console.error(`[Teste A/B] Falha ao ativar a variante "${variant.id}"`, err);
+      Object.keys(viz).forEach(key => delete viz[key]);
+      renderAllStations();
+      if (status) status.textContent = "• falha ao carregar; exibindo o baseline vanilla";
+    }
+  }
+
   // Renderização inicial das 4 estações + KaTeX + Glossário
-  renderStation1();
-  renderStation2();
-  renderStation3();
-  renderStation4();
+  renderAllStations();
+  if (variant.load) activateVariant();
 
   setTimeout(() => {
     renderMath(container);
