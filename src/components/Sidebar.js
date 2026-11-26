@@ -79,7 +79,7 @@ export function renderSidebar(activeRoute, onNavigate, onCloseMobile) {
 
     <!-- Rodapé da Sidebar com link do Laboratório -->
     <div class="p-3 border-t border-slate-200 dark:border-slate-800 text-center">
-      <a href="../" class="inline-flex items-center justify-center gap-2 w-full py-2 px-3 rounded-md text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 transition-colors">
+      <a href="https://mastrien.github.io/lab/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 w-full py-2 px-3 rounded-md text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 transition-colors">
         ${Icons.arrowLeft("w-3.5 h-3.5")}
         <span>Menu do Lab</span>
       </a>

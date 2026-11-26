@@ -32,7 +32,7 @@ export function renderTrackingView() {
           </h1>
         </div>
 
-        <a href="https://github.com/mastrien/lab/blob/main/datascience/TRACKING.md" 
+        <a href="https://github.com/joaopedrov0/datalab/blob/main/TRACKING.md" 
            target="_blank" 
            rel="noopener noreferrer" 
            class="inline-flex items-center gap-2 px-3.5 py-2 rounded-md bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold transition-colors border border-slate-200 dark:border-slate-700 shrink-0">
