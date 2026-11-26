@@ -1395,7 +1395,7 @@ export function renderDecisionTreesChapter(container, axis, chapter) {
       });
       const W = 720, H = 145, px = 42, py = 16, pw = W - px - 20, ph = H - py - 24;
       const toX = d => px + ((d - 1) / 6) * pw;
-      const toY = acc => py + (1 - Math.max(0.4, Math.min(1, acc - 0.0) - 0.4) / 0.6) * ph;
+      const toY = acc => py + (1 - (Math.max(0.4, Math.min(1, acc)) - 0.4) / 0.6) * ph;
       const trainPath = curve.map((c, i) => `${i === 0 ? "M" : "L"} ${toX(c.depth).toFixed(1)} ${toY(c.trainAcc).toFixed(1)}`).join(" ");
       const testPath = curve.map((c, i) => `${i === 0 ? "M" : "L"} ${toX(c.depth).toFixed(1)} ${toY(c.testAcc).toFixed(1)}`).join(" ");
 
