@@ -1,4 +1,22 @@
-/* Estilos complementares e animações para o DataLab */
+/* Estilos complementares, tokens de tema e tipografia editorial para o DataLab */
+
+:root {
+  --accent: #4f46e5;
+  --accent-strong: #4338ca;
+  --accent-soft: #eef2ff;
+  --accent-border: #c7d2fe;
+}
+
+.dark {
+  --accent: #818cf8;
+  --accent-strong: #a5b4fc;
+  --accent-soft: rgba(99, 102, 241, 0.14);
+  --accent-border: rgba(129, 140, 248, 0.35);
+}
+
+html {
+  scroll-behavior: smooth;
+}
 
 @keyframes fadeIn {
   from {
@@ -45,6 +63,130 @@
   animation: scaleUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
+/* Filete curto de acento sob o título do capítulo (inspirado em tutoriais.css) */
+.chapter-title-accent::after {
+  content: '';
+  display: block;
+  width: 3rem;
+  height: 3px;
+  margin-top: 0.65rem;
+  background: var(--accent);
+  border-radius: 2px;
+}
+
+/* Indicador ativo na sidebar esquerda de capítulos */
+.chapter-nav-item {
+  border-radius: 8px;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.chapter-nav-item.active {
+  color: var(--accent-strong);
+  font-weight: 600;
+  background: var(--accent-soft);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+/* Link ativo no sumário automático da direita */
+.toc-auto-link {
+  border-left: 2px solid transparent;
+  margin-left: -1px;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.toc-auto-link:hover {
+  color: var(--accent-strong);
+}
+
+.toc-auto-link.active {
+  color: var(--accent-strong);
+  font-weight: 600;
+  border-left-color: var(--accent);
+}
+
+/* Prosa editorial em Source Serif 4 para a aba opcional Texto & Teoria */
+.editorial-prose p,
+.editorial-prose li,
+.editorial-prose blockquote {
+  font-family: 'Source Serif 4', Georgia, serif;
+}
+
+.editorial-prose p {
+  font-size: 1.06rem;
+  line-height: 1.78;
+}
+
+.editorial-prose ul,
+.editorial-prose ol {
+  font-size: 1.04rem;
+  line-height: 1.72;
+}
+
+.editorial-prose code {
+  font-family: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+  font-size: 0.85em;
+  overflow-wrap: anywhere;
+}
+
+/* Barra horizontal discreta para o menu de eixos */
+.axis-ribbon::-webkit-scrollbar {
+  height: 4px;
+}
+
+.axis-ribbon::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.axis-ribbon::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.35);
+  border-radius: 9999px;
+}
+
+.dark .axis-ribbon::-webkit-scrollbar-thumb {
+  background: rgba(71, 85, 105, 0.5);
+}
+
+/* Modal / Dialog nativo para expandir demonstrações e diagramas */
+.demo-fullscreen-dialog {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  max-width: min(94vw, 1120px);
+  max-height: 92vh;
+  width: 100%;
+  overflow: visible;
+  margin: auto;
+}
+
+.demo-fullscreen-dialog::backdrop {
+  background: rgba(15, 23, 42, 0.78);
+  backdrop-filter: blur(4px);
+}
+
+.demo-fullscreen-close {
+  position: absolute;
+  top: -2.75rem;
+  right: 0;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 0;
+  border-radius: 9999px;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+.demo-fullscreen-close:hover {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
 /* Custom Scrollbar */
 .custom-scrollbar::-webkit-scrollbar {
   width: 5px;
@@ -66,4 +208,15 @@
 
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
   background: rgba(99, 102, 241, 0.6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-fadeIn,
+  .animate-fadeOut,
+  .animate-scaleUp {
+    animation: none !important;
+  }
 }

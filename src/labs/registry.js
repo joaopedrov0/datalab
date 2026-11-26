@@ -14,8 +14,20 @@ import { renderPolynomialRegressionLab } from "./PolynomialRegressionLab.js";
 import { renderKnnClassifierLab } from "./KnnClassifierLab.js";
 import { renderKMeansClusteringLab } from "./KMeansClusteringLab.js";
 import { renderConfusionMatrixRocLab } from "./ConfusionMatrixRocLab.js";
+import { renderDecisionTreeLab } from "./DecisionTreeLab.js";
 
 export const LAB_REGISTRY = [
+  {
+    id: "decision-tree-lab",
+    name: "Árvores de Decisão & Particionamento CART 2D",
+    axisId: "exp-data-mining",
+    axisName: "Mineração de Dados (Exp.)",
+    chapterId: "exp-dm-cap-1-decision-trees",
+    chapterTitle: "Árvores de Decisão",
+    category: "Mineração de Dados",
+    shortDesc: "Particionamento recursivo 2D com critérios de Gini/Entropia, controle de profundidade, poda e inspeção do caminho de predição.",
+    render: renderDecisionTreeLab
+  },
   {
     id: "neural-network-lab",
     name: "Playground de Redes Neurais (MLP 2D)",

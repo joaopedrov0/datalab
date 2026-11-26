@@ -304,6 +304,41 @@ export const GLOSSARY_TERMS = {
     title: "Teorema de Cybenko-Hornik (1989/1991)",
     definition: "Teorema fundamental que estabelece que uma rede neural feedforward com apenas uma camada oculta e número suficiente de neurônios não-lineares pode aproximar qualquer função contínua em compactos com precisão arbitrária.",
     intuition: "Garante matematicamente que redes neurais possuem flexibilidade expressiva infinita para aprender qualquer relação funcional concebível entre dados."
+  },
+  "particionamento-recursivo": {
+    term: "Particionamento Recursivo",
+    notation: "R_1(j, s) = \\{x \\mid x_j \\le s\\}",
+    title: "Particionamento Recursivo Ortogonal",
+    definition: "Estratégia gulosa (top-down) que subdivide repetidamente o espaço de atributos em hiper-retângulos paralelos aos eixos por meio de cortes binários $x_j \\le s$, até atingir folhas homogêneas ou um critério de parada.",
+    intuition: "Funciona como jogar 'Cara a Cara' com números: cada pergunta divide o grupo restante em dois subconjuntos cada vez mais puros."
+  },
+  "entropia-shannon": {
+    term: "Entropia de Shannon",
+    notation: "H(S) = -\\sum_{k=1}^K p_k \\log_2 p_k",
+    title: "Entropia da Informação (Claude Shannon, 1948)",
+    definition: "Medida da incerteza ou desordem média de um conjunto $S$ com proporções de classe $p_k$. Vale $0$ quando todas as amostras pertencem à mesma classe e atinge $1$ bit em uma divisão binária equilibrada ($50\\%/50\\%$).",
+    intuition: "Mede quantas perguntas binárias (sim/não), em média, seriam necessárias para descobrir a classe de um elemento sorteado ao acaso."
+  },
+  "indice-gini": {
+    term: "Índice de Gini",
+    notation: "G(S) = 1 - \\sum_{k=1}^K p_k^2",
+    title: "Impureza de Gini (CART)",
+    definition: "Probabilidade esperada de classificar incorretamente uma observação sorteada ao acaso se ela recebesse um rótulo aleatório segundo a distribuição de classes do nó $S$. Atinge máximo de $0.5$ para duas classes equiprováveis.",
+    intuition: "É mais rápido de computar que a Entropia (dispensa logaritmos) e penaliza misturas de forma muito semelhante na prática."
+  },
+  "ganho-informacao": {
+    term: "Ganho de Informação",
+    notation: "\\Delta I = I(S) - \\sum_{v} \\frac{|S_v|}{|S|} I(S_v)",
+    title: "Ganho de Informação / Redução de Impureza",
+    definition: "Redução líquida na impureza $I(S)$ (Entropia ou Gini) obtida ao dividir um nó pai $S$ em subconjuntos filhos $S_{\\text{esq}}$ e $S_{\\text{dir}}$ ponderados pelo tamanho relativo de cada filho.",
+    intuition: "Quantifica o quanto uma pergunta limpa a bagunça dos dados: o algoritmo escolhe a variável e o limiar que produzem a maior queda de incerteza."
+  },
+  "poda-arvore": {
+    term: "Poda (Pruning)",
+    notation: "R_{\\alpha}(T) = R(T) + \\alpha |T|",
+    title: "Pré-Poda e Pós-Poda por Complexidade de Custo",
+    definition: "Conjunto de técnicas que limitam o crescimento ou removem ramos pouco informativos da árvore, equilibrando erro de treinamento $R(T)$ e número de folhas $|T|$ para evitar memorização de ruído.",
+    intuition: "Evita que a árvore crie uma regra exclusiva para cada ponto atípico (outlier), preservando a capacidade de generalizar para dados inéditos."
   }
 };
 

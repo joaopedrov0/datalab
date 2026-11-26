@@ -29,6 +29,7 @@ class MockElement {
   getContext() {
     return {
       fillRect: () => {},
+      strokeRect: () => {},
       clearRect: () => {},
       beginPath: () => {},
       closePath: () => {},
@@ -40,6 +41,8 @@ class MockElement {
       measureText: () => ({ width: 0 }),
       fillText: () => {},
       scale: () => {},
+      translate: () => {},
+      rotate: () => {},
       save: () => {},
       restore: () => {},
       setLineDash: () => {}
@@ -61,8 +64,12 @@ class MockElement {
   classList = {
     add: () => {},
     remove: () => {},
+    toggle: () => false,
     contains: () => false
   };
+  hasAttribute() { return false; }
+  closest() { return null; }
+  insertBefore(node) { this.children.push(node); return node; }
 }
 
 globalThis.document = {
@@ -102,6 +109,10 @@ async function testRender() {
     const chapterNN = renderChapterView('axis-7-cap-1-neural-networks');
     console.log('renderChapterView Neural Networks SUCCESS, returned element');
 
+    console.log('Testing renderChapterView (exp-dm-cap-1-decision-trees)...');
+    const chapterDT = renderChapterView('exp-dm-cap-1-decision-trees');
+    console.log('renderChapterView Decision Trees SUCCESS, returned element');
+
     const { renderLabsCatalogView } = await import('../src/modules/labs/LabsCatalogView.js');
     console.log('Testing renderLabsCatalogView...');
     const labs = renderLabsCatalogView(null);
@@ -110,22 +121,29 @@ async function testRender() {
     const { renderAxisDetailView } = await import('../src/modules/axis/AxisDetailView.js');
     console.log('Testing renderAxisDetailView...');
     const axis = renderAxisDetailView('axis-1-matematica-estatistica');
+    const expAxis = renderAxisDetailView('exp-data-mining');
     console.log('renderAxisDetailView SUCCESS');
 
     const { renderHeader } = await import('../src/components/Header.js');
     console.log('Testing renderHeader...');
-    const header = renderHeader();
+    const header = renderHeader(() => {}, () => {}, 'chapter/exp-dm-cap-1-decision-trees');
     console.log('renderHeader SUCCESS');
 
     const { renderSidebar } = await import('../src/components/Sidebar.js');
     console.log('Testing renderSidebar...');
     const sidebar = renderSidebar('overview');
+    const sidebarExp = renderSidebar('chapter/exp-dm-cap-1-decision-trees');
     console.log('renderSidebar SUCCESS');
 
     const { renderTrackingView } = await import('../src/modules/tracking/TrackingView.js');
     console.log('Testing renderTrackingView...');
     const tracking = renderTrackingView();
     console.log('renderTrackingView SUCCESS');
+
+    const { renderDecisionTreeLab } = await import('../src/labs/DecisionTreeLab.js');
+    console.log('Testing renderDecisionTreeLab...');
+    const dtLab = renderDecisionTreeLab();
+    console.log('renderDecisionTreeLab SUCCESS');
 
     console.log('ALL RENDER TESTS PASSED!');
   } catch (err) {

@@ -16,7 +16,43 @@ export function renderOverviewView(onNavigate) {
     const datasetBar = renderActiveDatasetBar(() => render());
     container.appendChild(datasetBar);
 
-    // 2. Banner de Apresentação Epistemológica
+    // 2. Destaque do Novo Formato Experimental (Interactive-First)
+    const expHighlight = document.createElement("div");
+    expHighlight.className = "p-6 rounded-xl bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-900/60 space-y-3";
+    expHighlight.innerHTML = `
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase tracking-wider bg-indigo-600 text-white">
+            Experimental
+          </span>
+          <span class="text-xs font-semibold text-indigo-700 dark:text-indigo-300">
+            Nova Experiência Interativa
+          </span>
+        </div>
+        <span class="text-[11px] font-mono text-slate-400">4 Estações Visuais + Teoria Opcional</span>
+      </div>
+
+      <h2 class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
+        Mineração de Dados — Cap. 1: Árvores de Decisão
+      </h2>
+      <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed max-w-3xl">
+        Explore o novo formato centrado em demonstrações visuais interativas: construa cortes 2D ao vivo, compare Gini e Entropia, manipule profundidade/poda com <em>linked brushing</em> e rastreie caminhos de predição — com o material textual completo disponível em aba opcional.
+      </p>
+
+      <div class="flex flex-wrap gap-2.5 pt-1">
+        <a href="#chapter/exp-dm-cap-1-decision-trees" class="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition-colors">
+          ${Icons.play("w-3.5 h-3.5")}
+          <span>Testar Nova Interface Interativa</span>
+        </a>
+        <a href="#axis/exp-data-mining" class="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition-colors">
+          <span>Ver Trilha Experimental</span>
+          ${Icons.arrowRight("w-3.5 h-3.5")}
+        </a>
+      </div>
+    `;
+    container.appendChild(expHighlight);
+
+    // 3. Banner de Apresentação Epistemológica
     const headerSection = document.createElement("div");
     headerSection.className = "p-6 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3";
     headerSection.innerHTML = `

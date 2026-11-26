@@ -66,13 +66,18 @@ export function renderAxisDetailView(axisId) {
           const hasLab = chap.hasLab && chap.labId;
           const lab = hasLab ? getLabById(chap.labId) : null;
           const isPilot = chap.status === "pilot";
+          const isExperimental = chap.status === "experimental";
 
           return `
             <div class="p-5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col justify-between space-y-4 hover:border-slate-400 dark:hover:border-slate-600 transition-colors">
               <div>
                 <div class="flex items-center justify-between mb-2">
                   <span class="text-[10px] font-mono font-bold uppercase text-slate-400">Capítulo ${chap.number}</span>
-                  ${isPilot ? `
+                  ${isExperimental ? `
+                    <span class="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-indigo-600 text-white">
+                      Experimental
+                    </span>
+                  ` : isPilot ? `
                     <span class="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-slate-900 text-white dark:bg-white dark:text-slate-900">
                       Piloto Benchmark
                     </span>
@@ -91,9 +96,9 @@ export function renderAxisDetailView(axisId) {
               </div>
 
               <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
-                <a href="#chapter/${chap.id}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-slate-900 text-white dark:bg-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-slate-100 text-xs font-semibold transition-colors">
-                  ${Icons.bookOpen("w-3.5 h-3.5")}
-                  <span>Ler Capítulo</span>
+                <a href="#chapter/${chap.id}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md ${chap.isInteractiveFirst ? "bg-indigo-600 hover:bg-indigo-700 text-white" : "bg-slate-900 text-white dark:bg-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-slate-100"} text-xs font-semibold transition-colors">
+                  ${chap.isInteractiveFirst ? Icons.play("w-3.5 h-3.5") : Icons.bookOpen("w-3.5 h-3.5")}
+                  <span>${chap.isInteractiveFirst ? "Explorar Demonstrações" : "Ler Capítulo"}</span>
                 </a>
 
                 ${hasLab ? `

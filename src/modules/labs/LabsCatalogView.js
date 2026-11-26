@@ -1,7 +1,7 @@
 // Hub Unificado de Laboratórios Práticos com Filtro Hierárquico em Árvore de Pastas
 
 import { LAB_REGISTRY, getLabById } from "../../labs/registry.js";
-import { CURRICULUM_AXES } from "../../data/curriculum.js";
+import { ALL_AXES } from "../../data/curriculum.js";
 import { renderActiveDatasetBar } from "../../components/ActiveDatasetBar.js";
 import { Icons } from "../../components/Icons.js";
 
@@ -10,7 +10,7 @@ export function renderLabsCatalogView(initialLabId = null) {
   container.className = "space-y-6 animate-fadeIn max-w-7xl mx-auto";
 
   let selectedLabId = initialLabId || "clt-lab";
-  let openAxes = new Set(["axis-1", "axis-4", "axis-5", "axis-6", "axis-8"]);
+  let openAxes = new Set(["exp-data-mining", "axis-1", "axis-4", "axis-5", "axis-6", "axis-8"]);
 
   function render() {
     container.innerHTML = "";
@@ -50,7 +50,7 @@ export function renderLabsCatalogView(initialLabId = null) {
     treeSidebar.className = "lg:col-span-1 p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4 text-xs";
 
     // Agrupar laboratórios por Eixo
-    const activeAxesWithLabs = CURRICULUM_AXES.map(axis => {
+    const activeAxesWithLabs = ALL_AXES.map(axis => {
       const labsInAxis = LAB_REGISTRY.filter(l => l.axisId === axis.id);
       return { axis, labs: labsInAxis };
     }).filter(group => group.labs.length > 0);

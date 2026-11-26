@@ -1,7 +1,15 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { CURRICULUM_AXES, getAxisById, getChapterById } from '../src/data/curriculum.js';
+import {
+  CURRICULUM_AXES,
+  EXPERIMENTAL_AXES,
+  ALL_AXES,
+  getAxisById,
+  getChapterById,
+  getAdjacentChapters,
+  getAxisForRoute
+} from '../src/data/curriculum.js';
 import { LAB_REGISTRY, getLabById } from '../src/labs/registry.js';
 
 describe('Currículo Canônico (curriculum.js)', () => {
@@ -97,5 +105,33 @@ describe('Registro Central de Laboratórios (registry.js)', () => {
     assert.ok(nnLab);
     assert.equal(nnLab.id, 'neural-network-lab');
     assert.equal(nnLab.axisId, 'axis-7');
+  });
+
+  test('deve conter o Eixo Experimental de Mineração de Dados e Capítulo 1 de Árvores de Decisão', () => {
+    assert.ok(EXPERIMENTAL_AXES.length >= 1);
+    assert.equal(ALL_AXES.length, EXPERIMENTAL_AXES.length + CURRICULUM_AXES.length);
+
+    const expAxis = getAxisById('exp-data-mining');
+    assert.ok(expAxis);
+    assert.equal(expAxis.isExperimental, true);
+
+    const dtChap = getChapterById('exp-dm-cap-1-decision-trees');
+    assert.ok(dtChap);
+    assert.equal(dtChap.chapter.status, 'experimental');
+    assert.equal(dtChap.chapter.labId, 'decision-tree-lab');
+
+    const dtLab = getLabById('decision-tree-lab');
+    assert.ok(dtLab);
+    assert.equal(dtLab.axisId, 'exp-data-mining');
+
+    const adj = getAdjacentChapters('exp-dm-cap-1-decision-trees');
+    assert.equal(adj.prev, null);
+    assert.ok(adj.next);
+    assert.equal(adj.next.id, 'exp-dm-cap-2-association-rules');
+
+    const resolvedAxis = getAxisForRoute('chapter/exp-dm-cap-1-decision-trees');
+    assert.ok(resolvedAxis);
+    assert.equal(resolvedAxis.id, 'exp-data-mining');
+    assert.equal(getAxisForRoute('overview'), null);
   });
 });

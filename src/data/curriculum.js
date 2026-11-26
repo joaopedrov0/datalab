@@ -1,4 +1,49 @@
-// Base Curricular Canônica Estruturada em 10 Eixos
+// Base Curricular Canônica Estruturada em 10 Eixos + Eixos Experimentais
+
+export const EXPERIMENTAL_AXES = [
+  {
+    id: "exp-data-mining",
+    number: 0,
+    badge: "EXP",
+    slug: "mineracao-experimental",
+    isExperimental: true,
+    title: "Mineração de Dados",
+    shortTitle: "Mineração (Exp.)",
+    tagline: "Eixo experimental com sequência de demonstrações visuais interativas e teoria opcional.",
+    iconKey: "gitBranch",
+    shortDesc: "Trilha experimental para validar o formato interativo em primeiro plano, começando por Árvores de Decisão.",
+    chapters: [
+      {
+        id: "exp-dm-cap-1-decision-trees",
+        number: 1,
+        title: "Árvores de Decisão",
+        shortDesc: "Particionamento recursivo do espaço 2D, pureza por Gini e Entropia, ganho de informação, profundidade, poda e rastreamento de caminhos.",
+        status: "experimental",
+        hasLab: true,
+        labId: "decision-tree-lab",
+        isInteractiveFirst: true
+      },
+      {
+        id: "exp-dm-cap-2-association-rules",
+        number: 2,
+        title: "Regras de Associação (Apriori)",
+        shortDesc: "Descoberta de conjuntos frequentes, suporte, confiança e lift em bases transacionais.",
+        status: "in_progress",
+        hasLab: true,
+        labId: "apriori-lab"
+      },
+      {
+        id: "exp-dm-cap-3-clustering",
+        number: 3,
+        title: "Agrupamento & Particionamento",
+        shortDesc: "Segmentação não supervisionada de dados com K-Means e método do cotovelo.",
+        status: "in_progress",
+        hasLab: true,
+        labId: "kmeans-lab"
+      }
+    ]
+  }
+];
 
 export const CURRICULUM_AXES = [
   {
@@ -495,15 +540,42 @@ export const CURRICULUM_AXES = [
   }
 ];
 
+export const ALL_AXES = [...EXPERIMENTAL_AXES, ...CURRICULUM_AXES];
+
 // Helper functions para consulta do currículo
 export function getAxisById(axisId) {
-  return CURRICULUM_AXES.find(a => a.id === axisId || a.slug === axisId || a.number.toString() === axisId);
+  return ALL_AXES.find(a => a.id === axisId || a.slug === axisId || a.number.toString() === axisId);
 }
 
 export function getChapterById(chapterId) {
-  for (const axis of CURRICULUM_AXES) {
+  for (const axis of ALL_AXES) {
     const chap = axis.chapters.find(c => c.id === chapterId);
     if (chap) return { axis, chapter: chap };
+  }
+  return null;
+}
+
+export function getAdjacentChapters(chapterId) {
+  const found = getChapterById(chapterId);
+  if (!found) return { prev: null, next: null };
+  const { axis } = found;
+  const idx = axis.chapters.findIndex(c => c.id === chapterId);
+  return {
+    prev: idx > 0 ? axis.chapters[idx - 1] : null,
+    next: idx >= 0 && idx < axis.chapters.length - 1 ? axis.chapters[idx + 1] : null
+  };
+}
+
+export function getAxisForRoute(route = "overview") {
+  if (!route) return null;
+  if (route.startsWith("axis/")) {
+    const axisId = route.replace("axis/", "");
+    return getAxisById(axisId) || null;
+  }
+  if (route.startsWith("chapter/")) {
+    const chapterId = route.replace("chapter/", "");
+    const found = getChapterById(chapterId);
+    return found ? found.axis : null;
   }
   return null;
 }

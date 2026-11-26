@@ -1,6 +1,6 @@
 // Módulo de Leitura e Experimentação de Capítulos com KaTeX, Glossário Interativo e Sumário Sticky
 
-import { getChapterById, getAxisById } from "../../data/curriculum.js";
+import { getChapterById, getAxisById, getAdjacentChapters } from "../../data/curriculum.js";
 import { getLabById } from "../../labs/registry.js";
 import { renderChapterToc } from "../../components/ChapterToc.js";
 import { renderMath } from "../../utils/mathRenderer.js";
@@ -9,6 +9,7 @@ import { Icons } from "../../components/Icons.js";
 import { renderLinearAlgebraChapter } from "./chapters/axis1_cap1_linear_algebra.js";
 import { renderCalculusOptChapter } from "./chapters/axis1_cap2_calculus_opt.js";
 import { renderNeuralNetworksChapter } from "./chapters/axis7_cap1_neural_networks.js";
+import { renderDecisionTreesChapter } from "./chapters/exp_dm_cap1_decision_trees.js";
 
 export function renderChapterView(chapterId) {
   const container = document.createElement("div");
@@ -33,7 +34,9 @@ export function renderChapterView(chapterId) {
   const { axis, chapter } = chapterData;
 
   // Renderização específica para capítulos canônicos com conteúdo didático completo
-  if (chapter.id === "axis-1-cap-1-linear-algebra") {
+  if (chapter.id === "exp-dm-cap-1-decision-trees") {
+    renderDecisionTreesChapter(container, axis, chapter);
+  } else if (chapter.id === "axis-1-cap-1-linear-algebra") {
     renderLinearAlgebraChapter(container, axis, chapter);
   } else if (chapter.id === "axis-1-cap-2-calculus-opt") {
     renderCalculusOptChapter(container, axis, chapter);
@@ -314,6 +317,7 @@ function renderCltBenchmarkChapter(container, axis, chapter) {
           <div id="embedded-lab-slot"></div>
         </section>
 
+        ${renderChapterPagination(chapter.id)}
       </article>
 
       <!-- Coluna Direita: Sumário Lateral Sticky com Fundo Transparente -->
@@ -406,6 +410,8 @@ function renderStandardChapter(container, axis, chapter) {
           </div>
         </div>
       `}
+
+      ${renderChapterPagination(chapter.id)}
     </article>
   `;
 
@@ -417,4 +423,32 @@ function renderStandardChapter(container, axis, chapter) {
   setTimeout(() => {
     renderMath(container.querySelector("#chapter-article"));
   }, 10);
+}
+
+export function renderChapterPagination(chapterId) {
+  const { prev, next } = getAdjacentChapters(chapterId);
+  if (!prev && !next) return "";
+  return `
+    <nav class="flex flex-wrap items-center justify-between gap-4 pt-6 mt-8 border-t border-slate-200 dark:border-slate-800" aria-label="Paginação de Capítulos">
+      ${prev ? `
+        <a href="#chapter/${prev.id}" class="inline-flex items-center gap-3 px-3 py-2 rounded-lg text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
+          ${Icons.arrowLeft("w-4 h-4 shrink-0")}
+          <span class="flex flex-col text-left">
+            <span class="text-[11px] text-slate-400">Anterior</span>
+            <span class="text-xs font-semibold">Cap. ${prev.number} — ${prev.title}</span>
+          </span>
+        </a>
+      ` : `<span></span>`}
+
+      ${next ? `
+        <a href="#chapter/${next.id}" class="inline-flex items-center gap-3 px-3 py-2 rounded-lg text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors ml-auto">
+          <span class="flex flex-col text-right">
+            <span class="text-[11px] text-slate-400">Próximo</span>
+            <span class="text-xs font-semibold">Cap. ${next.number} — ${next.title}</span>
+          </span>
+          ${Icons.arrowRight("w-4 h-4 shrink-0")}
+        </a>
+      ` : ""}
+    </nav>
+  `;
 }

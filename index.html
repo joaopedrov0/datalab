@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DataLab 🧪 - Laboratório Interativo de Ciência de Dados</title>
+  <title>DataLab — Laboratório Interativo de Ciência de Dados</title>
   <meta name="description" content="Plataforma de ensino e experimentação interativa em Ciência de Dados, Mineração de Dados (KDD) e Machine Learning.">
 
   <!-- Tailwind CSS CDN com suporte a Dark Mode via classe -->
@@ -14,17 +14,19 @@
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Inter', 'sans-serif'],
+            sans: ['Lexend', 'system-ui', 'sans-serif'],
+            serif: ['Source Serif 4', 'Georgia', 'serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'Consolas', 'monospace']
           }
         }
       }
     }
   </script>
 
-  <!-- Google Fonts: Inter -->
+  <!-- Google Fonts: Lexend (UI/Títulos), Source Serif 4 (Prosa Opcional), JetBrains Mono (Dados/Notação) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Lexend:wght@400;500;600;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
 
   <!-- KaTeX para Notação Matemática LaTeX de Alta Performance -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">

@@ -5,6 +5,16 @@ import { mean, median, stdDev, pearsonCorrelation, detectOutliersIQR } from "../
 import { runApriori } from "../src/engine/apriori.js";
 import { minMaxScaler, standardScaler } from "../src/engine/scalers.js";
 import { fitPolynomialRegression, evaluateClassificationWithThreshold } from "../src/engine/mlModels.js";
+import {
+  generatePresetDataset,
+  giniImpurity,
+  shannonEntropy,
+  findBestSplit,
+  trainDecisionTree,
+  predictWithPath,
+  evaluateAccuracy,
+  computeDepthCurve
+} from "../src/engine/decisionTree.js";
 
 test("Motor Estatístico (stats.js)", async (t) => {
   await t.test("deve calcular a média corretamente", () => {
@@ -96,5 +106,50 @@ test("Modelagem e Avaliação (mlModels.js)", async (t) => {
     assert.equal(res.fn, 1);
     assert.equal(res.tn, 1);
     assert.equal(res.accuracy, 0.6);
+  });
+});
+
+test("Motor de Árvores de Decisão (decisionTree.js)", async (t) => {
+  await t.test("deve calcular Gini e Entropia corretamente para nós puros e mistos", () => {
+    const pure = [{ x: 0.1, y: 0.1, label: 0 }, { x: 0.2, y: 0.2, label: 0 }];
+    const balanced = [{ x: 0.1, y: 0.1, label: 0 }, { x: 0.8, y: 0.8, label: 1 }];
+    assert.equal(giniImpurity(pure), 0);
+    assert.equal(shannonEntropy(pure), 0);
+    assert.equal(giniImpurity(balanced), 0.5);
+    assert.equal(shannonEntropy(balanced), 1);
+  });
+
+  await t.test("deve encontrar o corte ótimo em dados linearmente separáveis", () => {
+    const pts = [
+      { x: 0.1, y: 0.5, label: 0 },
+      { x: 0.2, y: 0.6, label: 0 },
+      { x: 0.8, y: 0.4, label: 1 },
+      { x: 0.9, y: 0.5, label: 1 }
+    ];
+    const best = findBestSplit(pts, "gini", 1);
+    assert.ok(best);
+    assert.equal(best.feature, "x");
+    assert.ok(best.threshold > 0.2 && best.threshold < 0.8);
+    assert.equal(best.gain, 0.5);
+  });
+
+  await t.test("deve treinar árvore respeitando maxDepth e rastrear caminho de predição", () => {
+    const ds = generatePresetDataset("credit", 0.0, 42);
+    const tree = trainDecisionTree(ds.train, { maxDepth: 3, minSamplesSplit: 2, criterion: "gini" });
+    const acc = evaluateAccuracy(tree, ds.train);
+    assert.ok(acc >= 0.85);
+
+    const trace = predictWithPath(tree, { x: 0.85, y: 0.85 });
+    assert.equal(trace.prediction, 0);
+    assert.ok(trace.path.length >= 2 && trace.path.length <= 4);
+    assert.ok(trace.leaf && trace.leaf.isLeaf);
+  });
+
+  await t.test("deve gerar curva de acurácia por profundidade sem erros", () => {
+    const ds = generatePresetDataset("xor", 0.05, 7);
+    const curve = computeDepthCurve(ds.train, ds.test, { maxDepthLimit: 5 });
+    assert.equal(curve.length, 5);
+    assert.equal(curve[0].depth, 1);
+    assert.equal(curve[4].depth, 5);
   });
 });

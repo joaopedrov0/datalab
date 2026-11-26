@@ -1,8 +1,9 @@
-// Ponto de entrada principal da SPA do DataLab (Roteamento Modular por 10 Eixos & Hub de Labs)
+// Ponto de entrada principal da SPA do DataLab (Menu superior de Eixos + Sidebar de Capítulos + Palco Amplo)
 
 import { initTheme } from "./theme.js";
+import { getAxisForRoute } from "./data/curriculum.js";
 import { renderHeader } from "./components/Header.js";
-import { renderSidebar } from "./components/Sidebar.js";
+import { renderSidebar, renderMobileChapterSelector } from "./components/Sidebar.js";
 import { renderFooter } from "./components/Footer.js";
 
 import { renderOverviewView } from "./modules/overview/OverviewView.js";
@@ -29,7 +30,6 @@ let isMobileSidebarOpen = false;
 function init() {
   initTheme();
 
-  // Ler hash da URL
   const hash = window.location.hash.replace("#", "");
   if (hash) {
     currentRoute = hash;
@@ -58,32 +58,37 @@ function renderApp() {
   if (!appRoot) return;
   appRoot.innerHTML = "";
 
-  // 1. Cabeçalho
+  // 1. Cabeçalho em duas faixas (não sticky)
   const header = renderHeader(
     (route) => navigateTo(route),
     () => {
       isMobileSidebarOpen = !isMobileSidebarOpen;
       renderApp();
-    }
+    },
+    currentRoute
   );
   appRoot.appendChild(header);
 
-  // 2. Container Principal (Sidebar + Área de Conteúdo)
+  // 2. Container Principal (1480px para acomodar sidebar + palco interativo + TOC)
   const mainContainer = document.createElement("div");
-  mainContainer.className = "flex max-w-7xl mx-auto w-full";
+  mainContainer.className = "flex max-w-[1480px] mx-auto w-full px-4 sm:px-6 gap-6 items-start";
 
-  // Sidebar Desktop
-  const sidebarWrapper = document.createElement("div");
-  sidebarWrapper.className = "hidden lg:block";
-  const sidebar = renderSidebar(currentRoute, (route) => navigateTo(route));
-  sidebarWrapper.appendChild(sidebar);
-  mainContainer.appendChild(sidebarWrapper);
+  const activeAxis = getAxisForRoute(currentRoute);
 
-  // Drawer Mobile (se aberto)
+  // Sidebar Desktop: exibida apenas quando há um Eixo ativo (mostrando só seus capítulos)
+  if (activeAxis) {
+    const sidebarWrapper = document.createElement("div");
+    sidebarWrapper.className = "hidden lg:block pt-6 shrink-0";
+    const sidebar = renderSidebar(currentRoute, (route) => navigateTo(route));
+    sidebarWrapper.appendChild(sidebar);
+    mainContainer.appendChild(sidebarWrapper);
+  }
+
+  // Drawer Mobile (quando o menu hambúrguer é aberto)
   if (isMobileSidebarOpen) {
     const mobileOverlay = document.createElement("div");
     mobileOverlay.className = "fixed inset-0 z-50 bg-black/50 backdrop-blur-sm lg:hidden flex";
-    mobileOverlay.innerHTML = `<div id="mobile-sidebar-container" class="w-72 bg-white dark:bg-slate-900 h-full shadow-2xl"></div>`;
+    mobileOverlay.innerHTML = `<div id="mobile-sidebar-container" class="w-72 bg-white dark:bg-slate-900 h-full shadow-2xl p-3 overflow-y-auto"></div>`;
     const mobileSidebar = renderSidebar(currentRoute, (route) => {
       navigateTo(route);
       isMobileSidebarOpen = false;
@@ -101,24 +106,34 @@ function renderApp() {
     appRoot.appendChild(mobileOverlay);
   }
 
-  // Área de Conteúdo
+  // Área de Conteúdo Principal
   const contentArea = document.createElement("main");
-  contentArea.className = "flex-1 min-w-0 p-4 sm:p-6 lg:p-8 space-y-12";
+  contentArea.className = "flex-1 min-w-0 py-6 space-y-10";
+
+  // Em telas < lg dentro de um eixo, mostra seletor recolhível inline de capítulos (estilo tutoriais.html)
+  if (activeAxis) {
+    const activeChapId = currentRoute.startsWith("chapter/")
+      ? currentRoute.replace("chapter/", "")
+      : null;
+    const mobileChapSelector = renderMobileChapterSelector(
+      activeAxis,
+      activeChapId,
+      (route) => navigateTo(route)
+    );
+    contentArea.appendChild(mobileChapSelector);
+  }
 
   // Resolução de Rotas
   let view = null;
 
   if (currentRoute.startsWith("labs")) {
-    // Rota do Hub de Labs: #labs ou #labs/:labId
     const parts = currentRoute.split("/");
     const labId = parts[1] || null;
     view = renderLabsCatalogView(labId);
   } else if (currentRoute.startsWith("axis/")) {
-    // Rota de Eixo: #axis/:axisId
     const axisId = currentRoute.replace("axis/", "");
     view = renderAxisDetailView(axisId);
   } else if (currentRoute.startsWith("chapter/")) {
-    // Rota de Capítulo: #chapter/:chapterId
     const chapterId = currentRoute.replace("chapter/", "");
     view = renderChapterView(chapterId);
   } else if (currentRoute === "mylab") {
@@ -140,13 +155,11 @@ function renderApp() {
   } else if (currentRoute === "evaluation") {
     view = renderEvaluationView();
   } else {
-    // Rota padrão: Home / Visão Geral
     view = renderOverviewView((route) => navigateTo(route));
   }
 
   contentArea.appendChild(view);
 
-  // Rodapé Padronizado
   const footer = renderFooter();
   contentArea.appendChild(footer);
 
