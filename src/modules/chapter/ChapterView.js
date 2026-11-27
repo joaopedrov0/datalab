@@ -34,7 +34,7 @@ export function renderChapterView(chapterId) {
   const { axis, chapter } = chapterData;
 
   // Renderização específica para capítulos canônicos com conteúdo didático completo
-  if (chapter.id === "exp-dm-cap-1-decision-trees") {
+  if (chapter.id === "exp-dm-decision-trees") {
     renderDecisionTreesChapter(container, axis, chapter);
   } else if (chapter.id === "axis-1-cap-1-linear-algebra") {
     renderLinearAlgebraChapter(container, axis, chapter);
@@ -363,20 +363,20 @@ function renderStandardChapter(container, axis, chapter) {
         <a href="#overview" class="hover:text-slate-900 dark:hover:text-white transition-colors">Início</a>
         <span>/</span>
         <a href="#axis/${axis.id}" class="hover:text-slate-900 dark:hover:text-white transition-colors truncate">
-          Eixo ${axis.number}: ${axis.title}
+          ${axis.isExperimental ? axis.title : `Eixo ${axis.number}: ${axis.title}`}
         </a>
         <span>/</span>
         <span class="text-slate-800 dark:text-slate-200 font-semibold truncate">Capítulo ${chapter.number}</span>
       </div>
       <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">
-        ${chapter.status === "in_progress" ? "Laboratório Disponível" : "Currículo Mapeado"}
+        ${chapter.status === "in_progress" ? "Laboratório Disponível" : "Em preparação"}
       </span>
     </div>
 
     <article id="chapter-article" class="space-y-8 text-slate-700 dark:text-slate-300 leading-relaxed text-sm">
       <header class="space-y-3 pb-6 border-b border-slate-200 dark:border-slate-800">
         <div class="flex items-center gap-2 text-xs font-mono text-slate-400 font-bold uppercase">
-          <span>Eixo ${axis.number} &bull; Capítulo ${chapter.number}</span>
+          <span>${axis.isExperimental ? axis.title : `Eixo ${axis.number}`} &bull; Capítulo ${chapter.number}</span>
         </div>
         <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white tracking-tight">
           ${chapter.title}
@@ -394,6 +394,10 @@ function renderStandardChapter(container, axis, chapter) {
           </div>
           <div id="embedded-lab-slot"></div>
         </div>
+      ` : !isRouteEnabled("tracking") ? `
+        <p class="p-8 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 text-center text-sm text-slate-500">
+          Este capítulo está em preparação.
+        </p>
       ` : `
         <div class="p-8 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 text-center space-y-3">
           <p class="text-xs text-slate-500">

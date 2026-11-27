@@ -40,7 +40,7 @@ export function renderOverviewView(onNavigate) {
       </p>
 
       <div class="flex flex-wrap gap-2.5 pt-1">
-        <a href="#chapter/exp-dm-cap-1-decision-trees" class="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition-colors">
+        <a href="#chapter/exp-dm-decision-trees" class="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition-colors">
           ${Icons.play("w-3.5 h-3.5")}
           <span>Testar Nova Interface Interativa</span>
         </a>

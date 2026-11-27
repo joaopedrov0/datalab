@@ -89,7 +89,7 @@ export function renderAxisDetailView(axisId) {
                     </span>
                   ` : `
                     <span class="text-[9px] font-medium px-2 py-0.5 rounded bg-slate-50 dark:bg-slate-800/40 text-slate-400 border border-slate-200 dark:border-slate-800">
-                      Estruturado
+                      ${chap.status === "planned" ? "Em breve" : "Estruturado"}
                     </span>
                   `}
                 </div>

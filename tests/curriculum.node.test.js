@@ -113,21 +113,24 @@ describe('Registro Central de Laboratórios (registry.js)', () => {
     assert.deepEqual(ENABLED_AXES.map(a => a.id), ['exp-data-mining']);
     assert.ok(isRouteEnabled('overview'));
     assert.ok(isRouteEnabled('axis/exp-data-mining'));
-    assert.ok(isRouteEnabled('chapter/exp-dm-cap-1-decision-trees'));
+    assert.ok(isRouteEnabled('chapter/exp-dm-decision-trees'));
     for (const route of ['axis/axis-1', 'chapter/axis-7-cap-1-neural-networks', 'chapter/inexistente', 'labs', 'labs/apriori-lab', 'mylab', 'quizzes', 'tracking', 'kdd']) {
       assert.equal(isRouteEnabled(route), false, route);
     }
   });
 
-  test('deve conter o Eixo Experimental de Mineração de Dados e Capítulo 1 de Árvores de Decisão', () => {
+  test('deve conter o Eixo Experimental de Mineração de Dados com os oito capítulos na ordem do curso', () => {
     assert.ok(EXPERIMENTAL_AXES.length >= 1);
     assert.equal(ALL_AXES.length, EXPERIMENTAL_AXES.length + CURRICULUM_AXES.length);
 
     const expAxis = getAxisById('exp-data-mining');
     assert.ok(expAxis);
     assert.equal(expAxis.isExperimental, true);
+    assert.deepEqual(expAxis.chapters.map(c => c.number), [1, 2, 3, 4, 5, 6, 7, 8]);
+    assert.deepEqual(expAxis.chapters.map(c => c.id.replace('exp-dm-', '')),
+      ['intro', 'kdd', 'decision-trees', 'random-forest', 'knn', 'evaluation', 'association-rules', 'clustering']);
 
-    const dtChap = getChapterById('exp-dm-cap-1-decision-trees');
+    const dtChap = getChapterById('exp-dm-decision-trees');
     assert.ok(dtChap);
     assert.equal(dtChap.chapter.status, 'experimental');
     assert.equal(dtChap.chapter.labId, 'decision-tree-lab');
@@ -136,12 +139,12 @@ describe('Registro Central de Laboratórios (registry.js)', () => {
     assert.ok(dtLab);
     assert.equal(dtLab.axisId, 'exp-data-mining');
 
-    const adj = getAdjacentChapters('exp-dm-cap-1-decision-trees');
-    assert.equal(adj.prev, null);
-    assert.ok(adj.next);
-    assert.equal(adj.next.id, 'exp-dm-cap-2-association-rules');
+    const adj = getAdjacentChapters('exp-dm-decision-trees');
+    assert.equal(adj.prev.id, 'exp-dm-kdd');
+    assert.equal(adj.next.id, 'exp-dm-random-forest');
+    assert.equal(getAdjacentChapters('exp-dm-intro').prev, null);
 
-    const resolvedAxis = getAxisForRoute('chapter/exp-dm-cap-1-decision-trees');
+    const resolvedAxis = getAxisForRoute('chapter/exp-dm-decision-trees');
     assert.ok(resolvedAxis);
     assert.equal(resolvedAxis.id, 'exp-data-mining');
     assert.equal(getAxisForRoute('overview'), null);

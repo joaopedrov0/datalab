@@ -22,7 +22,7 @@ export const LAB_REGISTRY = [
     name: "Árvores de Decisão & Particionamento CART 2D",
     axisId: "exp-data-mining",
     axisName: "Mineração de Dados (Exp.)",
-    chapterId: "exp-dm-cap-1-decision-trees",
+    chapterId: "exp-dm-decision-trees",
     chapterTitle: "Árvores de Decisão",
     category: "Mineração de Dados",
     shortDesc: "Particionamento recursivo 2D com critérios de Gini/Entropia, controle de profundidade, poda e inspeção do caminho de predição.",

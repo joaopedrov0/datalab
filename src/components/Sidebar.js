@@ -25,11 +25,13 @@ export function renderSidebar(activeRoute = "overview", onNavigate, onCloseMobil
     : null;
 
   if (activeAxis) {
+    // Na trilha experimental a ordem do curso importa: uma lista só, sem separar por status.
+    const keepOrder = Boolean(activeAxis.isExperimental);
     const readyChapters = activeAxis.chapters.filter(
-      c => c.status !== "planned" || c.hasLab
+      c => keepOrder || c.status !== "planned" || c.hasLab
     );
     const plannedChapters = activeAxis.chapters.filter(
-      c => c.status === "planned" && !c.hasLab
+      c => !readyChapters.includes(c)
     );
 
     const renderChapterItem = (chap) => {
@@ -44,7 +46,7 @@ export function renderSidebar(activeRoute = "overview", onNavigate, onCloseMobil
           }">
             <span class="w-1.5 h-1.5 rounded-full mt-1.5 shrink-0 ${dotClass}"></span>
             <span class="flex-1 min-w-0">
-              <span class="block font-mono text-[10px] opacity-65">Cap. ${chap.number}</span>
+              <span class="block font-mono text-[10px] opacity-65">Cap. ${chap.number}${keepOrder && chap.status === "planned" ? " &bull; em breve" : ""}</span>
               <span class="block truncate">${chap.title}</span>
             </span>
           </button>
@@ -78,7 +80,7 @@ export function renderSidebar(activeRoute = "overview", onNavigate, onCloseMobil
           ${readyChapters.length > 0 ? `
             <div>
               <p class="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                Capítulos Disponíveis
+                ${keepOrder ? "Capítulos" : "Capítulos Disponíveis"}
               </p>
               <ul class="space-y-0.5">
                 ${readyChapters.map(renderChapterItem).join("")}

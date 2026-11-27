@@ -47,8 +47,8 @@ Cada capítulo estruturado da plataforma deve seguir rigorosamente as seguintes 
    - Referências completas no padrão ABNT/APA.
    - Todos os links externos devem ser canônicos e com verificação prévia de status HTTP 200.
 
-6. **Laboratório Interativo Integrado:**
-   - Bancada experimental modular (simulador) embutida ao final do texto, permitindo ao leitor manipular parâmetros e comprovar empiricamente a teoria exposta.
+6. **Demonstrações Interativas em primeiro plano:**
+   - Nos capítulos interativos (modelo atual, ver seção 7), as demonstrações são a aba principal e as seções 1 a 5 compõem a aba opcional "Texto & Teoria".
 
 ---
 
@@ -147,3 +147,33 @@ Antes de submeter ou finalizar qualquer capítulo ou artigo:
 - [ ] **Links Verificados:** Todos os links externos retornam status 200 e estão operacionais?
 - [ ] **TOC Responsivo:** O sumário lateral tem fundo transparente e posição `sticky` sem poluição visual?
 - [ ] **Validação de Testes:** A suíte de sintaxe e renderização (`node tests/check_syntax.js && node tests/render.node.test.js`) foi executada com 100% de sucesso?
+
+---
+
+## 7. Modelo de Capítulo Interativo
+
+Modelo aprovado no capítulo de Árvores de Decisão. Use-o como referência: `src/modules/chapter/chapters/decision-trees/`.
+
+### Estrutura de arquivos
+- `src/modules/chapter/shell/` é comum a todos os capítulos: abas, slides, tela cheia, sumário, paginação e carregamento de D3 e Plot. Não duplique nada disso no capítulo.
+- `chapters/<tema>/index.js` monta o `spec`: `{ stations, theory, loadViz }`, entregue a `renderInteractiveChapter`.
+- `chapters/<tema>/stations/<nome>.js` contém um slide cada: `{ id, title, intro, stage, setup(container, viz) => render }`.
+- `chapters/<tema>/theory.js` e `exercises.js` guardam o texto e as questões. Exercícios usam `quizStation` e ficam no último slide.
+- Cálculos ficam em `src/engine/`, sem DOM e com testes.
+
+### Regras de um slide
+- Uma ideia por slide. O `stage` é um único elemento com `id` terminado em `-stage`; não repita `id` entre slides.
+- Para o palco se ajustar à altura, use `fit-grid`, `fit-col`, `fit-scroll`, `fit-svg` e `fit-canvas` (o canvas precisa de uma largura calculada em `style.css` a partir da proporção, para o clique continuar exato).
+- `render()` deve poder ser chamado várias vezes: ele roda ao trocar de slide, ao entrar e sair da tela cheia e quando D3 e Plot terminam de carregar.
+- Todo gráfico com biblioteca externa precisa de uma renderização local de reserva.
+- Evite declarar variáveis com o mesmo nome do parâmetro `container` dentro de `setup`.
+
+### Verificação
+- Meça os slides em 1920×945, 1568×772, 1366×657 e 1280×600, no modo normal e na tela cheia: sem rolagem de página e sem conteúdo cortado.
+- Calcule no motor todo número ou comportamento citado no texto **antes** de escrevê-lo, e cubra com teste as afirmações centrais. Empates e exceções devem aparecer no texto, sem generalizar a partir de um único cenário.
+
+### Material de curso
+- Use o material da disciplina como guia de escopo e ordem. Escreva texto, figuras e exemplos próprios; não copie slides nem publique dados pessoais presentes neles.
+- Confira afirmações factuais e contas do material antes de repeti-las, e registre as divergências para o responsável.
+- Não publique a resolução de atividades avaliativas. Crie exercícios análogos, com dados e respostas próprios.
+

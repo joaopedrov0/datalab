@@ -111,8 +111,8 @@ async function testRender() {
     const chapterNN = renderChapterView('axis-7-cap-1-neural-networks');
     console.log('renderChapterView Neural Networks SUCCESS, returned element');
 
-    console.log('Testing renderChapterView (exp-dm-cap-1-decision-trees)...');
-    const chapterDT = renderChapterView('exp-dm-cap-1-decision-trees');
+    console.log('Testing renderChapterView (exp-dm-decision-trees)...');
+    const chapterDT = renderChapterView('exp-dm-decision-trees');
     console.log('renderChapterView Decision Trees SUCCESS, returned element');
 
     const { renderLabsCatalogView } = await import('../src/modules/labs/LabsCatalogView.js');
@@ -128,13 +128,13 @@ async function testRender() {
 
     const { renderHeader } = await import('../src/components/Header.js');
     console.log('Testing renderHeader...');
-    const header = renderHeader(() => {}, () => {}, 'chapter/exp-dm-cap-1-decision-trees');
+    const header = renderHeader(() => {}, () => {}, 'chapter/exp-dm-decision-trees');
     console.log('renderHeader SUCCESS');
 
     const { renderSidebar } = await import('../src/components/Sidebar.js');
     console.log('Testing renderSidebar...');
     const sidebar = renderSidebar('overview');
-    const sidebarExp = renderSidebar('chapter/exp-dm-cap-1-decision-trees');
+    const sidebarExp = renderSidebar('chapter/exp-dm-decision-trees');
     console.log('renderSidebar SUCCESS');
 
     const { renderTrackingView } = await import('../src/modules/tracking/TrackingView.js');

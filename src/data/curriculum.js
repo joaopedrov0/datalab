@@ -9,34 +9,74 @@ export const EXPERIMENTAL_AXES = [
     isExperimental: true,
     title: "Mineração de Dados",
     shortTitle: "Mineração (Exp.)",
-    tagline: "Eixo experimental com sequência de demonstrações visuais interativas e teoria opcional.",
+    tagline: "Trilha de Mineração de Dados com demonstrações interativas e teoria opcional.",
     iconKey: "gitBranch",
-    shortDesc: "Trilha experimental para validar o formato interativo em primeiro plano, começando por Árvores de Decisão.",
+    shortDesc: "Da descoberta de padrões à avaliação de modelos, com demonstrações interativas em cada capítulo.",
     chapters: [
       {
-        id: "exp-dm-cap-1-decision-trees",
+        id: "exp-dm-intro",
         number: 1,
+        title: "Introdução à Mineração de Dados",
+        shortDesc: "Consultar ou minerar, as principais tarefas, padrões que surgem por acaso e os desafios da área.",
+        status: "planned",
+        hasLab: false
+      },
+      {
+        id: "exp-dm-kdd",
+        number: 2,
+        title: "KDD e Preparação de Dados",
+        shortDesc: "Seleção, limpeza, transformação e separação entre treino e teste sem vazamento de dados.",
+        status: "planned",
+        hasLab: false
+      },
+      {
+        id: "exp-dm-decision-trees",
+        number: 3,
         title: "Árvores de Decisão",
-        shortDesc: "Particionamento recursivo do espaço 2D, pureza por Gini e Entropia, ganho de informação, profundidade, poda e rastreamento de caminhos.",
+        shortDesc: "Particionamento, pureza, profundidade, matriz de confusão e árvores de regressão.",
         status: "experimental",
         hasLab: true,
         labId: "decision-tree-lab",
         isInteractiveFirst: true
       },
       {
-        id: "exp-dm-cap-2-association-rules",
-        number: 2,
-        title: "Regras de Associação (Apriori)",
-        shortDesc: "Descoberta de conjuntos frequentes, suporte, confiança e lift em bases transacionais.",
+        id: "exp-dm-random-forest",
+        number: 4,
+        title: "Floresta Aleatória",
+        shortDesc: "Bagging, sorteio de atributos e votação entre várias árvores.",
+        status: "planned",
+        hasLab: false
+      },
+      {
+        id: "exp-dm-knn",
+        number: 5,
+        title: "KNN: Vizinhos Mais Próximos",
+        shortDesc: "Distâncias, escolha de K, padronização e validação cruzada.",
+        status: "planned",
+        hasLab: false
+      },
+      {
+        id: "exp-dm-evaluation",
+        number: 6,
+        title: "Avaliação de Modelos",
+        shortDesc: "Matriz de confusão, métricas e como comparar modelos com honestidade.",
+        status: "planned",
+        hasLab: false
+      },
+      {
+        id: "exp-dm-association-rules",
+        number: 7,
+        title: "Regras de Associação",
+        shortDesc: "Conjuntos frequentes, suporte, confiança e lift em transações.",
         status: "in_progress",
         hasLab: true,
         labId: "apriori-lab"
       },
       {
-        id: "exp-dm-cap-3-clustering",
-        number: 3,
-        title: "Agrupamento & Particionamento",
-        shortDesc: "Segmentação não supervisionada de dados com K-Means e método do cotovelo.",
+        id: "exp-dm-clustering",
+        number: 8,
+        title: "Agrupamento com K-Means",
+        shortDesc: "Segmentação não supervisionada, centroides e escolha do número de grupos.",
         status: "in_progress",
         hasLab: true,
         labId: "kmeans-lab"
