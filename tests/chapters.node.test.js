@@ -21,6 +21,10 @@ const mathSegments = html => html.match(/\$\$[\s\S]*?\$\$|\$[^$\n]+\$/g) || [];
 const DOUBLED = String.fromCharCode(92, 92);
 const hasDoubledCommand = segment => segment.split(DOUBLED).slice(1).some(rest => /^[a-zA-Z{}|]/.test(rest));
 
+// A barra perdida num template literal ("\alpha" vira "alpha") também não gera erro no KaTeX.
+const BARE_COMMAND = /(?<![\\A-Za-z])(alpha|beta|sigma|theta|lambda|Delta|frac|sqrt|sum_|mathbb|mathbf|operatorname|cdot|text\{)/;
+const hasLostBackslash = segment => BARE_COMMAND.test(segment.replace(/\\(text|operatorname|mathrm|textbf)\{[^{}]*\}/g, ""));
+
 for (const { folder, spec } of specs) {
   test(`capítulo ${folder}`, async (t) => {
     await t.test("tem estações com ids únicos e palcos terminados em -stage", () => {
@@ -33,6 +37,11 @@ for (const { folder, spec } of specs) {
     await t.test("não tem comandos KaTeX com barra dupla", () => {
       const html = [spec.theory, ...spec.stations.map(s => s.intro + s.stage)].join("\n");
       assert.deepEqual(mathSegments(html).filter(hasDoubledCommand), []);
+    });
+
+    await t.test("não tem comandos KaTeX sem a barra", () => {
+      const html = [spec.theory, ...spec.stations.map(s => s.intro + s.stage)].join("\n");
+      assert.deepEqual(mathSegments(html).filter(hasLostBackslash), []);
     });
 
     await t.test("numera as seções da teoria em sequência", () => {

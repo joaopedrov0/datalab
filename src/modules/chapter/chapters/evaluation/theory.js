@@ -113,8 +113,8 @@ export const THEORY_HTML = [
     <p>Com 2% de defeituosas e limiar 0,50, a acurácia é 91,7%, <em>abaixo</em> dos 98,0% de nunca alertar, e a precisão é 18,8%: a maioria dos alertas é falsa, porque há muito mais peças boas para gerar alarmes. Isso não significa que nunca alertar seja melhor: depende do <strong>custo</strong> de cada erro. A demonstração soma custos e procura o limiar mais barato; quando o FN custa mais, ele desce, e quando o FP custa mais, sobe. Na prática, o limiar é uma escolha como outra qualquer e deve ser feita em dados de validação.</p>
   `),
 
-  section("sec-eval-curvas", "6. Complemento Além do Material: Curvas ROC e Precisão-Recall", `
-    <p>Este complemento não faz parte do material do curso. A <strong>curva ROC</strong> mostra, para todos os limiares, o recall contra a <strong>taxa de falsos positivos</strong>. A área sob ela (<strong>AUC</strong>) equivale à probabilidade de um positivo sorteado receber pontuação maior que um negativo sorteado, contando empates pela metade. Ordenar ao acaso leva a uma AUC em torno de 0,5; separar perfeitamente, a 1.</p>
+  section("sec-eval-curvas", "6. Complemento: Curvas ROC e Precisão-Recall", `
+    <p>A <strong>curva ROC</strong> mostra, para todos os limiares, o recall contra a <strong>taxa de falsos positivos</strong>. A área sob ela (<strong>AUC</strong>) equivale à probabilidade de um positivo sorteado receber pontuação maior que um negativo sorteado, contando empates pela metade. Ordenar ao acaso leva a uma AUC em torno de 0,5; separar perfeitamente, a 1.</p>
     ${formula("\\text{TFP} = \\frac{FP}{FP+VN} \\qquad \\text{AUC} = P(s^+ > s^-) + \\tfrac{1}{2}P(s^+ = s^-)")}
     ${notation([
       "<strong>TFP:</strong> taxa de falsos positivos, a fração dos negativos reais que recebeu alerta.",

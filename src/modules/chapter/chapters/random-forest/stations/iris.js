@@ -49,7 +49,7 @@ export function irisStation() {
             <p class="text-xs text-slate-500">Com 18 flores no teste, uma única flor vale cerca de 5,6 pontos percentuais.</p>
           </div>
           <div class="fit-col fit-scroll lg:col-span-6 space-y-2">
-            <p class="text-sm text-slate-600 dark:text-slate-300">Para praticar com as 150 flores, parta deste código, ajuste a divisão e os hiperparâmetros ao que seu enunciado pedir, rode e interprete.</p>
+            <p class="text-sm text-slate-600 dark:text-slate-300">Para praticar com as 150 flores, parta deste código, experimente outras divisões e hiperparâmetros, rode e interprete.</p>
             <pre class="chapter-code"><code>from sklearn.datasets import load_iris
 from sklearn.model_selection import train_test_split
 from sklearn.ensemble import RandomForestClassifier

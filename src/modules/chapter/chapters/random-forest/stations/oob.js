@@ -1,4 +1,4 @@
-// Estação (complemento ao material): avaliação out-of-bag.
+// Estação complementar: avaliação out-of-bag.
 
 import { generatePumps, PUMP_CLASSES, trainForest, oobForRow, oobScore, forestAccuracy } from "../../../../../engine/randomForest.js";
 import { STAGE_CLASS, BAR_CLASS, BUTTON_CLASS, intro, chips, bindChips, pressChips, metric, percent, decimal } from "../ui.js";
@@ -21,7 +21,7 @@ export function oobStation() {
   const cache = new Map();
   return {
     id: "demo-rf-oob",
-    title: "Além do material: out-of-bag (OOB)",
+    title: "Complemento: out-of-bag (OOB)",
     intro: intro("As linhas que uma árvore não sorteou são novidade para ela. No <strong>OOB</strong>, cada linha é prevista somente pelas árvores que nunca a viram, o que dá uma estimativa de desempenho usando apenas o treino."),
     stage: `
       <div id="rf-oob-stage" class="${STAGE_CLASS}">

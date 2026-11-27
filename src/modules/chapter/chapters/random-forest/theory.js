@@ -176,7 +176,7 @@ export const THEORY_HTML = `
 </section>
 
 <section id="sec-rf-complemento" class="space-y-4 scroll-mt-10">
-  ${title("8. Complemento: OOB e Importância (Além do Material)")}
+  ${title("8. Complemento: OOB e Importância")}
   <p>
     <strong>Out-of-bag.</strong> É como avaliar cada aluno somente com corretores que nunca viram a prova dele. Para cada linha do treino, combinam-se apenas as árvores cuja amostra não a incluiu; o acerto dessas previsões é a estimativa OOB. Cada linha é julgada por uma parte da floresta, cerca de 37% das árvores em média, por isso a estimativa com poucas árvores é instável, tende a ser pessimista e pode deixar linhas sem voto. Nas 30 bases simuladas, com 200 árvores, a diferença absoluta entre OOB e teste foi de 2,8 pontos percentuais em média e chegou a 11,2 numa delas. O OOB não substitui um teste que respeite o uso real, e dados com grupos ou ordem temporal pedem divisões apropriadas. Se muitas configurações forem comparadas pelo OOB, a melhor nota também fica otimista.
   </p>

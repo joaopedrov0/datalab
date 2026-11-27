@@ -317,7 +317,7 @@ export const GLOSSARY_TERMS = {
     notation: "H(S) = -\\sum_{k=1}^K p_k \\log_2 p_k",
     title: "Entropia da Informação (Claude Shannon, 1948)",
     definition: "Medida da incerteza ou desordem média de um conjunto $S$ com proporções de classe $p_k$. Vale $0$ quando todas as amostras pertencem à mesma classe e atinge $1$ bit em uma divisão binária equilibrada ($50\\%/50\\%$).",
-    intuition: "Mede quantas perguntas binárias (sim/não), em média, seriam necessárias para descobrir a classe de um elemento sorteado ao acaso."
+    intuition: "Quanto maior, mais difícil adivinhar a classe de um elemento sorteado. Ela é um limite inferior para o número médio de perguntas de sim ou não necessárias para descobri-la."
   },
   "indice-gini": {
     term: "Índice de Gini",

@@ -1,4 +1,4 @@
-// Estação (complemento além do material): curvas ROC e precisão-recall.
+// Estação complementar: curvas ROC e precisão-recall.
 
 import { generateScores, rocCurve, areaUnderRoc, precisionRecallCurve, averagePrecision, thresholdReport } from "../../../../../engine/modelEvaluation.js";
 import { STAGE_CLASS, BAR_CLASS, BOX_CLASS, INDIGO, AMBER, GREEN, intro, slider, svg, axes, path, text, fmt, pct } from "../ui.js";
@@ -32,7 +32,7 @@ function chart(series, { label, xLabel, yLabel, diagonal }) {
 export function curvesStation() {
   return {
     id: "demo-eval-curvas",
-    title: "Além do material: ROC e precisão-recall",
+    title: "Complemento: ROC e precisão-recall",
     intro: intro(
       "Em vez de fixar um limiar, desenhe todos de uma vez. Nas três bases, cada classe segue a mesma distribuição de pontuações; muda a proporção de defeituosas. Os marcadores mostram o limiar escolhido."
     ),

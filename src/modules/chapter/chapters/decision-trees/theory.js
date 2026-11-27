@@ -48,6 +48,8 @@ export const THEORY_HTML = `
                   <li><strong>$p_k = \\frac{|S_k|}{|S|}$:</strong> Proporção empírica de amostras da classe $k \\in \\{1, \\dots, K\\}$ dentro do nó $S$.</li>
                   <li><strong>$R_1(j, s), R_2(j, s)$:</strong> Regiões filhas obtidas ao dividir o atributo $x_j$ no limiar escalar $s$.</li>
                   <li><strong>$T$ e $|T|$:</strong> Árvore treinada e o número total de suas folhas terminais.</li>
+                  <li><strong>$N_m$ e $Q_m(T)$:</strong> número de amostras e impureza (ou erro) da folha $m$; aparecem na fórmula da poda.</li>
+                  <li><strong>$\\alpha \\ge 0$:</strong> penalidade por folha. Quanto maior, menor tende a ser a árvore escolhida.</li>
                 </ul>
               </blockquote>
 
