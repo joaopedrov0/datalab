@@ -1,7 +1,7 @@
 // Barra Lateral Esquerda dedicada exclusivamente à hierarquia de Capítulos do Eixo ativo
 // (Design limpo sem bordas/caixas pesadas no desktop, inspirado em emmas_librarian/tutoriais.html)
 
-import { EXPERIMENTAL_AXES, getAxisForRoute } from "../data/curriculum.js";
+import { EXPERIMENTAL_AXES, getAxisForRoute, isRouteEnabled } from "../data/curriculum.js";
 import { Icons } from "./Icons.js";
 
 function getChapterIndicatorClass(chap, isActive) {
@@ -151,6 +151,7 @@ export function renderSidebar(activeRoute = "overview", onNavigate, onCloseMobil
   }
 
   sidebar.querySelectorAll(".sidebar-nav-btn").forEach(btn => {
+    if (!isRouteEnabled(btn.getAttribute("data-route") || "overview")) btn.hidden = true;
     btn.addEventListener("click", () => {
       const targetRoute = btn.getAttribute("data-route");
       if (onNavigate && targetRoute) onNavigate(targetRoute);

@@ -1,4 +1,4 @@
-// Variante D3: layout de Reingold-Tilford (d3.tree) e transições ao crescer ou podar a árvore.
+// Árvore em D3: layout de Reingold-Tilford (d3.tree) e transições ao crescer ou podar a árvore.
 
 import { toKeyedHierarchy, isLeafNode, ruleLabel, countsLabel, centerScroll } from "./treeShared.js";
 

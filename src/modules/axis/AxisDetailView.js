@@ -1,6 +1,6 @@
 // Módulo de Visão Detalhada de um Eixo Canônico e seus Capítulos
 
-import { getAxisById, CURRICULUM_AXES } from "../../data/curriculum.js";
+import { getAxisById, isRouteEnabled, ENABLED_AXES } from "../../data/curriculum.js";
 import { getLabById } from "../../labs/registry.js";
 import { renderActiveDatasetBar } from "../../components/ActiveDatasetBar.js";
 import { Icons } from "../../components/Icons.js";
@@ -38,15 +38,17 @@ export function renderAxisDetailView(axisId) {
             ${iconSvg}
           </div>
           <div>
-            <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400">Eixo Canônico ${axis.number}</span>
+            <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400">${axis.isExperimental ? "Eixo Experimental" : `Eixo Canônico ${axis.number}`}</span>
             <h1 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">${axis.title}</h1>
           </div>
         </div>
 
-        <a href="#overview" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-300 transition-colors">
-          ${Icons.arrowLeft("w-3.5 h-3.5")}
-          <span>Todos os Eixos</span>
-        </a>
+        ${ENABLED_AXES.length > 1 ? `
+          <a href="#overview" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-300 transition-colors">
+            ${Icons.arrowLeft("w-3.5 h-3.5")}
+            <span>Todos os Eixos</span>
+          </a>
+        ` : ""}
       </div>
 
       <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed max-w-3xl">
@@ -63,7 +65,7 @@ export function renderAxisDetailView(axisId) {
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         ${axis.chapters.map(chap => {
-          const hasLab = chap.hasLab && chap.labId;
+          const hasLab = chap.hasLab && chap.labId && isRouteEnabled("labs");
           const lab = hasLab ? getLabById(chap.labId) : null;
           const isPilot = chap.status === "pilot";
           const isExperimental = chap.status === "experimental";
@@ -116,7 +118,8 @@ export function renderAxisDetailView(axisId) {
   `;
 
   const barSlot = container.querySelector("#axis-dataset-bar-slot");
-  if (barSlot) barSlot.appendChild(renderActiveDatasetBar());
+  // A barra de dataset leva ao "Meu Lab"; só faz sentido com esse módulo ligado.
+  if (barSlot && isRouteEnabled("mylab")) barSlot.appendChild(renderActiveDatasetBar());
 
   return container;
 }

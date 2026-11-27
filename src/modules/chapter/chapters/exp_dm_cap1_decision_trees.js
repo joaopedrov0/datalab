@@ -19,7 +19,8 @@ import { renderAutoChapterToc } from "../../../components/ChapterToc.js";
 import { renderMath } from "../../../utils/mathRenderer.js";
 import { termHint, initGlossaryTooltips } from "../../../components/GlossaryTooltip.js";
 import { Icons } from "../../../components/Icons.js";
-import { resolveVariant, renderVariantSwitcher } from "../variants/index.js";
+import { loadVizHooks } from "../viz/index.js";
+import { resolveLayout, renderLayoutSwitcher, createSlideDeck } from "../layout/slideDeck.js";
 
 function escapeHtml(str = "") {
   return String(str)
@@ -200,14 +201,15 @@ function renderPaginationBlock(chapterId) {
 }
 
 export function renderDecisionTreesChapter(container, axis, chapter) {
-  const variant = resolveVariant(globalThis.window?.location?.search);
-  // Hooks de renderização preenchidos pela variante ativa; vazio significa baseline vanilla.
+  const layout = resolveLayout(globalThis.window?.location?.search);
+  const isSlides = layout.id === "slides";
+  // Hooks de D3 e Plot, preenchidos após o download; vazio significa renderização SVG local.
   const viz = {};
 
   container.innerHTML = `
-    <div class="space-y-6">
+    <div class="dt-root space-y-6">
       <!-- Breadcrumbs -->
-      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200 dark:border-slate-800 text-xs text-slate-500">
+      <div class="dt-breadcrumbs flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200 dark:border-slate-800 text-xs text-slate-500">
         <div class="flex items-center gap-1.5 min-w-0 truncate">
           <a href="#overview" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">Início</a>
           <span>/</span>
@@ -222,15 +224,13 @@ export function renderDecisionTreesChapter(container, axis, chapter) {
         </span>
       </div>
 
-      ${renderVariantSwitcher(variant, chapter.id)}
-
       <!-- Layout Interno: Palco Principal + Sumário Direito Automático -->
-      <div class="flex gap-8 items-start relative">
+      <div class="dt-columns flex gap-8 items-start relative">
         <div id="dt-chapter-main" class="flex-1 min-w-0 max-w-4xl space-y-8">
           <!-- Cabeçalho Enxuto + Alternador de Modo (Opção B) -->
-          <header class="space-y-4">
+          <header class="dt-header space-y-4">
             <div>
-              <span class="text-[11px] font-mono uppercase tracking-wider text-slate-400 block mb-1">
+              <span class="dt-kicker text-[11px] font-mono uppercase tracking-wider text-slate-400 block mb-1">
                 ${axis.title} &bull; Capítulo ${chapter.number}
               </span>
               <h1 class="chapter-title-accent text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
@@ -238,7 +238,7 @@ export function renderDecisionTreesChapter(container, axis, chapter) {
               </h1>
             </div>
 
-            <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed max-w-3xl">
+            <p class="dt-lead text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed max-w-3xl">
               Entenda árvores de decisão manipulando diretamente cortes no espaço 2D, curvas de pureza e poda ao vivo. O material textual completo fica disponível ao lado para consulta opcional.
             </p>
 
@@ -252,6 +252,14 @@ export function renderDecisionTreesChapter(container, axis, chapter) {
                       class="px-3.5 py-1.5 rounded-md text-xs font-medium transition-colors text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
                 Texto &amp; Teoria <span class="ml-1 font-mono text-[10px] opacity-65">Opcional</span>
               </button>
+            </div>
+
+            <!-- Navegação dos slides: preenchida pelo deck no modo slides -->
+            <div id="dt-slide-nav" class="dt-slide-nav"></div>
+
+            <div class="dt-layout-row flex flex-wrap items-center gap-2">
+              ${renderLayoutSwitcher(layout, chapter.id)}
+              <span id="dt-viz-status" role="status" class="text-[11px] font-mono text-amber-700 dark:text-amber-400"></span>
             </div>
           </header>
 
@@ -313,8 +321,8 @@ export function renderDecisionTreesChapter(container, axis, chapter) {
                 </div>
 
                 <!-- Palco Visual Duplo -->
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
-                  <div class="lg:col-span-6 space-y-2">
+                <div class="fit-grid grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+                  <div class="fit-col lg:col-span-6 space-y-2">
                     <div class="flex items-center justify-between text-[11px] text-slate-500">
                       <span>Clique no plano para adicionar ponto:</span>
                       <div class="inline-flex gap-1">
@@ -322,17 +330,17 @@ export function renderDecisionTreesChapter(container, axis, chapter) {
                         <button type="button" data-s1-class="1" class="s1-class-btn px-2 py-0.5 rounded font-medium bg-slate-100 dark:bg-slate-800 text-slate-500">Classe B</button>
                       </div>
                     </div>
-                    <div class="rounded-lg overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950">
+                    <div class="fit-canvas rounded-lg overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950">
                       <canvas id="s1-canvas" width="440" height="320" class="w-full h-auto block cursor-crosshair"></canvas>
                     </div>
                   </div>
 
-                  <div class="lg:col-span-6 space-y-2">
+                  <div class="fit-col lg:col-span-6 space-y-2">
                     <div class="flex items-center justify-between text-[11px] text-slate-500">
                       <span>Estrutura da árvore resultante</span>
                       <span id="s1-stats" class="font-mono text-slate-700 dark:text-slate-300">0 cortes &bull; 1 folha</span>
                     </div>
-                    <div id="s1-tree-svg" class="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950 p-2 min-h-[260px] flex items-center justify-center"></div>
+                    <div id="s1-tree-svg" class="fit-svg rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950 p-2 min-h-[260px] flex items-center justify-center"></div>
                   </div>
                 </div>
               </div>
@@ -387,21 +395,21 @@ export function renderDecisionTreesChapter(container, axis, chapter) {
                 </div>
 
                 <!-- Gráficos SVG lado a lado: Curva de Impureza + Perfil de Ganho -->
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                  <div class="p-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950 space-y-2">
+                <div class="fit-grid grid grid-cols-1 lg:grid-cols-2 gap-4">
+                  <div class="fit-col p-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950 space-y-2">
                     <div class="flex items-center justify-between text-xs">
                       <span class="font-semibold text-slate-800 dark:text-slate-200">Curvas de Impureza ($p \\in [0, 1]$)</span>
                       <span id="s2-node-metrics" class="font-mono text-[11px] text-slate-500"></span>
                     </div>
-                    <div id="s2-impurity-curve"></div>
+                    <div id="s2-impurity-curve" class="fit-svg"></div>
                   </div>
 
-                  <div class="p-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950 space-y-2">
+                  <div class="fit-col p-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950 space-y-2">
                     <div class="flex items-center justify-between text-xs">
                       <span class="font-semibold text-slate-800 dark:text-slate-200">Ganho $\\Delta I$ por posição de corte</span>
                       <span id="s2-gain-badge" class="font-mono text-[11px] font-bold text-emerald-600 dark:text-emerald-400"></span>
                     </div>
-                    <div id="s2-gain-chart"></div>
+                    <div id="s2-gain-chart" class="fit-svg"></div>
                   </div>
                 </div>
               </div>
@@ -475,9 +483,9 @@ export function renderDecisionTreesChapter(container, axis, chapter) {
                 </div>
 
                 <!-- Canvas 2D + Árvore Sincronizada -->
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-                  <div class="lg:col-span-6 space-y-2">
-                    <div class="rounded-lg overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950">
+                <div class="s3-main grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+                  <div class="s3-plane fit-col lg:col-span-6 space-y-2">
+                    <div class="fit-canvas rounded-lg overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950">
                       <canvas id="s3-canvas" width="460" height="330" class="w-full h-auto block"></canvas>
                     </div>
                     <div id="s3-hovered-node-info" class="px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 text-xs font-mono text-slate-600 dark:text-slate-300">
@@ -485,8 +493,8 @@ export function renderDecisionTreesChapter(container, axis, chapter) {
                     </div>
                   </div>
 
-                  <div class="lg:col-span-6 space-y-3">
-                    <div id="s3-tree-svg" class="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950 p-2 overflow-x-auto"></div>
+                  <div class="s3-side fit-col lg:col-span-6 space-y-3">
+                    <div id="s3-tree-svg" class="fit-svg rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950 p-2 overflow-x-auto"></div>
                     <!-- Métricas compactas -->
                     <div class="grid grid-cols-4 gap-2 text-center text-xs">
                       <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800">
@@ -510,12 +518,12 @@ export function renderDecisionTreesChapter(container, axis, chapter) {
                 </div>
 
                 <!-- Curva de Validação por Profundidade -->
-                <div class="p-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950 space-y-1.5">
+                <div class="s3-curve fit-col p-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950 space-y-1.5">
                   <div class="flex items-center justify-between text-xs">
                     <span class="font-semibold text-slate-800 dark:text-slate-200">Curva de Generalização: Acurácia Treino vs. Teste por Profundidade</span>
                     <span class="text-[11px] font-mono text-slate-400">Linha tracejada = profundidade atual</span>
                   </div>
-                  <div id="s3-depth-curve"></div>
+                  <div id="s3-depth-curve" class="fit-svg"></div>
                 </div>
               </div>
             </section>
@@ -558,15 +566,15 @@ export function renderDecisionTreesChapter(container, axis, chapter) {
                   </div>
                 </div>
 
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-                  <div class="lg:col-span-7 space-y-2">
-                    <div id="s4-tree-svg" class="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950 p-2 overflow-x-auto"></div>
-                    <div class="rounded-lg overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950">
+                <div class="fit-grid grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+                  <div class="fit-col lg:col-span-7 space-y-2">
+                    <div id="s4-tree-svg" class="fit-svg rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950 p-2 overflow-x-auto"></div>
+                    <div class="fit-canvas fit-canvas-small rounded-lg overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950">
                       <canvas id="s4-canvas" width="480" height="190" class="w-full h-auto block cursor-crosshair"></canvas>
                     </div>
                   </div>
 
-                  <div class="lg:col-span-5 space-y-3">
+                  <div class="fit-col fit-scroll lg:col-span-5 space-y-3">
                     <div class="p-4 rounded-lg bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 space-y-3">
                       <span class="text-[10px] font-mono uppercase tracking-wider text-slate-400 block">Caminho das Regras Executadas</span>
                       <ol id="s4-steps-list" class="space-y-2 text-xs"></ol>
@@ -680,7 +688,7 @@ export function renderDecisionTreesChapter(container, axis, chapter) {
           </article>
 
           <!-- Paginação Anterior / Próximo -->
-          ${renderPaginationBlock(chapter.id)}
+          <div class="dt-pagination">${renderPaginationBlock(chapter.id)}</div>
         </div>
 
         <!-- Coluna Direita: Sumário Automático Sticky -->
@@ -707,6 +715,14 @@ export function renderDecisionTreesChapter(container, axis, chapter) {
     tocSlot.appendChild(autoToc.element);
   }
 
+  // A aba interativa em modo slides ocupa a janela inteira; a teoria mantém a página normal.
+  function syncPresentation(showDemos) {
+    const presenting = isSlides && showDemos;
+    globalThis.document.documentElement.classList.toggle("is-presenting", presenting);
+    if (tocSlot?.style) tocSlot.style.display = presenting ? "none" : "";
+  }
+  syncPresentation(true);
+
   // Alternador de abas (Opção B)
   function switchTab(mode) {
     const showDemos = mode === "demos";
@@ -727,6 +743,8 @@ export function renderDecisionTreesChapter(container, axis, chapter) {
       tabDemosBtn.className = "px-3.5 py-1.5 rounded-md text-xs font-medium transition-colors text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white";
       autoToc.refresh(theoryPanel);
     }
+
+    syncPresentation(showDemos);
 
     const activeScope = showDemos ? demosPanel : theoryPanel;
     renderMath(activeScope);
@@ -1647,29 +1665,36 @@ export function renderDecisionTreesChapter(container, axis, chapter) {
     renderStation4();
   }
 
-  // O baseline aparece de imediato; a variante assume depois que a biblioteca é baixada.
-  async function activateVariant() {
-    const status = container.querySelector("#dt-variant-status");
-    if (status) status.textContent = "carregando biblioteca…";
+  // A renderização local aparece de imediato; D3 e Plot assumem depois do download.
+  async function activateViz() {
+    const status = container.querySelector("#dt-viz-status");
+    const { hooks, failed } = await loadVizHooks();
+    if (container.isConnected === false) return;
     try {
-      const { createAdapter } = await variant.load();
-      const { enhance, ...hooks } = await createAdapter();
-      if (container.isConnected === false) return;
       Object.assign(viz, hooks);
       renderAllStations();
-      enhance?.(container);
-      if (status) status.textContent = "• variante ativa";
     } catch (err) {
-      console.error(`[Teste A/B] Falha ao ativar a variante "${variant.id}"`, err);
+      console.error("[Visualização] Falha ao desenhar; voltando à renderização local", err);
       Object.keys(viz).forEach(key => delete viz[key]);
       renderAllStations();
-      if (status) status.textContent = "• falha ao carregar; exibindo o baseline vanilla";
+      failed.push("desenho");
     }
+    if (status && failed.length) status.textContent = `Versão simplificada em uso (falha: ${failed.join(", ")}).`;
   }
 
   // Renderização inicial das 4 estações + KaTeX + Glossário
   renderAllStations();
-  if (variant.load) activateVariant();
+  if (isSlides) {
+    const stationRenderers = [renderStation1, renderStation2, renderStation3, renderStation4];
+    const { next } = getAdjacentChapters(chapter.id);
+    createSlideDeck(demosPanel, {
+      navSlot: container.querySelector("#dt-slide-nav"),
+      nextChapter: next && { href: `#chapter/${next.id}`, label: `Cap. ${next.number} — ${next.title}` },
+      onShow: index => stationRenderers[index]?.()
+    });
+  }
+  // Sem navegador real (testes em Node) não há CDN para carregar.
+  if (typeof globalThis.window?.location?.origin === "string") activateViz();
 
   setTimeout(() => {
     renderMath(container);

@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import {
   CURRICULUM_AXES,
   EXPERIMENTAL_AXES,
+  ENABLED_AXES,
+  isRouteEnabled,
   ALL_AXES,
   getAxisById,
   getChapterById,
@@ -105,6 +107,16 @@ describe('Registro Central de Laboratórios (registry.js)', () => {
     assert.ok(nnLab);
     assert.equal(nnLab.id, 'neural-network-lab');
     assert.equal(nnLab.axisId, 'axis-7');
+  });
+
+  test('deve liberar apenas o módulo de Mineração de Dados', () => {
+    assert.deepEqual(ENABLED_AXES.map(a => a.id), ['exp-data-mining']);
+    assert.ok(isRouteEnabled('overview'));
+    assert.ok(isRouteEnabled('axis/exp-data-mining'));
+    assert.ok(isRouteEnabled('chapter/exp-dm-cap-1-decision-trees'));
+    for (const route of ['axis/axis-1', 'chapter/axis-7-cap-1-neural-networks', 'chapter/inexistente', 'labs', 'labs/apriori-lab', 'mylab', 'quizzes', 'tracking', 'kdd']) {
+      assert.equal(isRouteEnabled(route), false, route);
+    }
   });
 
   test('deve conter o Eixo Experimental de Mineração de Dados e Capítulo 1 de Árvores de Decisão', () => {

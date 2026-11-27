@@ -1,10 +1,9 @@
-// Componente de Cabeçalho do DataLab em duas faixas:
-// 1. Barra superior limpa (Logo + Rotas Globais + Dataset + Tema) — não sticky para liberar altura útil
-// 2. Menu horizontal de Eixos (Eixo Experimental + 10 Eixos Canônicos)
+// Cabeçalho de faixa única (não sticky): marca, menu horizontal de Eixos e botão de menu.
+// Rotas globais, dataset e tema ficam no menu expansível (Popover API: fecha no Esc e no clique fora).
 
-import { toggleTheme } from "../theme.js";
+import { toggleTheme, isDarkMode } from "../theme.js";
 import { getActiveDataset, onDatasetChange } from "../data/datasetStore.js";
-import { EXPERIMENTAL_AXES, CURRICULUM_AXES, getAxisForRoute } from "../data/curriculum.js";
+import { EXPERIMENTAL_AXES, CURRICULUM_AXES, ENABLED_MODULES, getAxisForRoute, isRouteEnabled } from "../data/curriculum.js";
 import { renderDatasetSelectorModal } from "./DatasetSelectorModal.js";
 import { Icons } from "./Icons.js";
 
@@ -20,12 +19,14 @@ export function renderHeader(onNavigate, onToggleMobileSidebar, activeRoute = "o
   }
 
   const globalLinks = [
-    { route: "overview", label: "Início" },
     { route: "labs", label: "Hub de Labs" },
     { route: "mylab", label: "Meu Lab (CSV)" },
     { route: "quizzes", label: "Quizzes" },
     { route: "tracking", label: "Status" }
-  ];
+  ].filter(link => isRouteEnabled(link.route));
+
+  const experimentalAxes = EXPERIMENTAL_AXES.filter(a => ENABLED_MODULES.includes(a.id));
+  const canonicalAxes = CURRICULUM_AXES.filter(a => ENABLED_MODULES.includes(a.id));
 
   function isGlobalActive(route) {
     if (route === "labs") return activeRoute.startsWith("labs");
@@ -33,59 +34,23 @@ export function renderHeader(onNavigate, onToggleMobileSidebar, activeRoute = "o
   }
 
   header.innerHTML = `
-    <!-- Faixa 1: Identidade, Rotas Globais, Dataset e Tema -->
-    <div class="max-w-[1480px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
-      <div class="flex items-center gap-3 min-w-0">
-        <button id="mobile-sidebar-toggle" class="lg:hidden p-2 rounded-md text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" aria-label="Abrir Menu">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
-        </button>
+    <div class="flex items-center gap-2 px-3 sm:px-4 h-10">
+      <button id="mobile-sidebar-toggle" class="lg:hidden p-1.5 rounded-md text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" aria-label="Abrir lista de capítulos">
+        ${Icons.list("w-5 h-5")}
+      </button>
 
-        <a href="#overview" id="header-logo-btn" class="flex items-center gap-2.5 cursor-pointer shrink-0">
-          <div class="w-8 h-8 rounded-md bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 flex items-center justify-center font-mono font-bold text-sm">
-            DL
-          </div>
-          <span class="text-base font-bold text-slate-900 dark:text-white tracking-tight">DataLab</span>
-        </a>
+      <a href="#overview" id="header-logo-btn" class="flex items-center gap-2 cursor-pointer shrink-0 pr-3 border-r border-slate-200 dark:border-slate-800" aria-label="DataLab — página inicial">
+        <span class="w-6 h-6 rounded bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 flex items-center justify-center font-mono font-bold text-[10px]">DL</span>
+        <span class="hidden sm:inline text-sm font-bold text-slate-900 dark:text-white tracking-tight">DataLab</span>
+      </a>
 
-        <nav class="hidden md:flex items-center gap-1 ml-4 pl-4 border-l border-slate-200 dark:border-slate-800" aria-label="Navegação Principal">
-          ${globalLinks.map(link => {
-            const active = isGlobalActive(link.route);
-            return `
-              <button type="button" data-nav-route="${link.route}" class="header-nav-btn px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors ${
-                active
-                  ? "bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 font-semibold"
-                  : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/70 dark:hover:bg-slate-800/70"
-              }">
-                ${link.label}
-              </button>
-            `;
-          }).join("")}
-        </nav>
-      </div>
-
-      <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
-        <button id="header-dataset-btn" class="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-colors" title="Gerenciar e trocar dataset">
-          <span class="text-slate-500 dark:text-slate-400">${Icons.database("w-3.5 h-3.5")}</span>
-          <span class="hidden sm:inline text-slate-500 dark:text-slate-400">Dataset:</span>
-          <span id="header-dataset-name" class="font-semibold truncate max-w-[120px]">${getActiveDatasetText()}</span>
-        </button>
-
-        <button id="theme-toggle-btn" class="p-2 rounded-md bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors border border-slate-200 dark:border-slate-700" aria-label="Alternar Tema">
-          <span id="theme-sun-icon" class="hidden dark:block text-slate-200">${Icons.sun("w-4 h-4")}</span>
-          <span id="theme-moon-icon" class="block dark:hidden text-slate-700">${Icons.moon("w-4 h-4")}</span>
-        </button>
-      </div>
-    </div>
-
-    <!-- Faixa 2: Menu Horizontal de Eixos -->
-    <div class="border-t border-slate-200/80 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-950/60">
-      <nav class="max-w-[1480px] mx-auto px-4 sm:px-6 flex items-center gap-1 overflow-x-auto axis-ribbon text-xs" aria-label="Eixos de Conteúdo">
-        ${EXPERIMENTAL_AXES.map(axis => {
+      <nav class="flex-1 min-w-0 h-full flex items-stretch gap-1 overflow-x-auto axis-ribbon text-xs" aria-label="Eixos de Conteúdo">
+        ${experimentalAxes.map(axis => {
           const isAxisActive = activeAxis && activeAxis.id === axis.id;
           const firstChap = axis.chapters[0];
           const targetRoute = firstChap ? `chapter/${firstChap.id}` : `axis/${axis.id}`;
           return `
-            <button type="button" data-nav-route="${targetRoute}" class="header-axis-btn inline-flex items-center gap-1.5 px-2.5 py-2.5 shrink-0 border-b-2 transition-colors whitespace-nowrap ${
+            <button type="button" data-nav-route="${targetRoute}" class="header-axis-btn inline-flex items-center gap-1.5 px-2.5 shrink-0 border-b-2 transition-colors whitespace-nowrap ${
               isAxisActive
                 ? "border-indigo-600 dark:border-indigo-400 text-indigo-700 dark:text-indigo-300 font-semibold"
                 : "border-transparent text-slate-700 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium"
@@ -98,12 +63,12 @@ export function renderHeader(onNavigate, onToggleMobileSidebar, activeRoute = "o
           `;
         }).join("")}
 
-        <span class="h-4 w-px bg-slate-300 dark:bg-slate-700 mx-1.5 shrink-0" aria-hidden="true"></span>
+        ${canonicalAxes.length ? `<span class="self-center h-4 w-px bg-slate-300 dark:bg-slate-700 mx-1.5 shrink-0" aria-hidden="true"></span>` : ""}
 
-        ${CURRICULUM_AXES.map(axis => {
+        ${canonicalAxes.map(axis => {
           const isAxisActive = activeAxis && activeAxis.id === axis.id;
           return `
-            <button type="button" data-nav-route="axis/${axis.id}" class="header-axis-btn inline-flex items-center gap-1.5 px-2.5 py-2.5 shrink-0 border-b-2 transition-colors whitespace-nowrap ${
+            <button type="button" data-nav-route="axis/${axis.id}" class="header-axis-btn inline-flex items-center gap-1.5 px-2.5 shrink-0 border-b-2 transition-colors whitespace-nowrap ${
               isAxisActive
                 ? "border-indigo-600 dark:border-indigo-400 text-indigo-700 dark:text-indigo-300 font-semibold"
                 : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
@@ -114,12 +79,49 @@ export function renderHeader(onNavigate, onToggleMobileSidebar, activeRoute = "o
           `;
         }).join("")}
       </nav>
+
+      <button type="button" id="header-menu-btn" popovertarget="header-menu" class="shrink-0 p-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" aria-label="Menu">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+    </div>
+
+    <div id="header-menu" popover class="header-menu rounded-xl bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 shadow-xl text-xs">
+      <nav class="p-1.5 space-y-0.5 border-b border-slate-200 dark:border-slate-800" aria-label="Navegação Principal" ${globalLinks.length ? "" : "hidden"}>
+        ${globalLinks.map(link => {
+          const active = isGlobalActive(link.route);
+          return `
+            <button type="button" data-nav-route="${link.route}" class="header-nav-btn w-full text-left px-3 py-2 rounded-md font-medium transition-colors ${
+              active
+                ? "bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 font-semibold"
+                : "hover:bg-slate-100 dark:hover:bg-slate-800"
+            }">
+              ${link.label}
+            </button>
+          `;
+        }).join("")}
+      </nav>
+
+      <div class="p-1.5">
+        <button type="button" id="header-dataset-btn" class="w-full flex items-center gap-2 px-3 py-2 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" title="Gerenciar e trocar dataset">
+          <span class="text-slate-500 dark:text-slate-400">${Icons.database("w-3.5 h-3.5")}</span>
+          <span class="text-slate-500 dark:text-slate-400">Dataset:</span>
+          <span id="header-dataset-name" class="font-semibold truncate">${getActiveDatasetText()}</span>
+        </button>
+      </div>
+
+      <div class="p-1.5 border-t border-slate-200 dark:border-slate-800">
+        <button type="button" id="theme-toggle-btn" role="switch" aria-checked="${isDarkMode()}" class="w-full flex items-center justify-between gap-3 px-3 py-2 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+          <span>Modo escuro</span>
+          <span class="theme-switch" aria-hidden="true"></span>
+        </button>
+      </div>
     </div>
   `;
 
   // Listeners
-  header.querySelector("#theme-toggle-btn").addEventListener("click", () => {
-    toggleTheme();
+  const themeBtn = header.querySelector("#theme-toggle-btn");
+  themeBtn.addEventListener("click", () => {
+    themeBtn.setAttribute("aria-checked", String(toggleTheme()));
   });
 
   header.querySelector("#header-logo-btn").addEventListener("click", (e) => {
@@ -128,6 +130,7 @@ export function renderHeader(onNavigate, onToggleMobileSidebar, activeRoute = "o
   });
 
   header.querySelector("#header-dataset-btn").addEventListener("click", () => {
+    header.querySelector("#header-menu").hidePopover?.();
     renderDatasetSelectorModal();
   });
 

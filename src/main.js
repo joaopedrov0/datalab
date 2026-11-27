@@ -1,10 +1,9 @@
 // Ponto de entrada principal da SPA do DataLab (Menu superior de Eixos + Sidebar de Capítulos + Palco Amplo)
 
 import { initTheme } from "./theme.js";
-import { getAxisForRoute } from "./data/curriculum.js";
+import { getAxisForRoute, isRouteEnabled, ENABLED_AXES } from "./data/curriculum.js";
 import { renderHeader } from "./components/Header.js";
 import { renderSidebar, renderMobileChapterSelector } from "./components/Sidebar.js";
-import { renderFooter } from "./components/Footer.js";
 
 import { renderOverviewView } from "./modules/overview/OverviewView.js";
 import { renderLabsCatalogView } from "./modules/labs/LabsCatalogView.js";
@@ -57,8 +56,15 @@ function renderApp() {
   const appRoot = document.getElementById("app");
   if (!appRoot) return;
   appRoot.innerHTML = "";
+  // Rota de módulo desativado volta ao início antes de montar cabeçalho e barra lateral.
+  if (!isRouteEnabled(currentRoute)) {
+    currentRoute = "overview";
+    window.history?.replaceState(null, "", "#overview");
+  }
+  // O modo de apresentação pertence ao capítulo que o ativa; cada rota começa sem ele.
+  document.documentElement.classList.remove("is-presenting");
 
-  // 1. Cabeçalho em duas faixas (não sticky)
+  // 1. Cabeçalho de faixa única (não sticky)
   const header = renderHeader(
     (route) => navigateTo(route),
     () => {
@@ -71,14 +77,14 @@ function renderApp() {
 
   // 2. Container Principal (1480px para acomodar sidebar + palco interativo + TOC)
   const mainContainer = document.createElement("div");
-  mainContainer.className = "flex max-w-[1480px] mx-auto w-full px-4 sm:px-6 gap-6 items-start";
+  mainContainer.className = "app-main flex max-w-[1480px] mx-auto w-full px-4 sm:px-6 gap-6 items-start";
 
   const activeAxis = getAxisForRoute(currentRoute);
 
   // Sidebar Desktop: exibida apenas quando há um Eixo ativo (mostrando só seus capítulos)
   if (activeAxis) {
     const sidebarWrapper = document.createElement("div");
-    sidebarWrapper.className = "hidden lg:block pt-6 shrink-0";
+    sidebarWrapper.className = "app-sidebar hidden lg:block pt-6 shrink-0";
     const sidebar = renderSidebar(currentRoute, (route) => navigateTo(route));
     sidebarWrapper.appendChild(sidebar);
     mainContainer.appendChild(sidebarWrapper);
@@ -108,7 +114,7 @@ function renderApp() {
 
   // Área de Conteúdo Principal
   const contentArea = document.createElement("main");
-  contentArea.className = "flex-1 min-w-0 py-6 space-y-10";
+  contentArea.className = "app-content flex-1 min-w-0 py-6 space-y-10";
 
   // Em telas < lg dentro de um eixo, mostra seletor recolhível inline de capítulos (estilo tutoriais.html)
   if (activeAxis) {
@@ -126,7 +132,14 @@ function renderApp() {
   // Resolução de Rotas
   let view = null;
 
-  if (currentRoute.startsWith("labs")) {
+  // Com um único módulo ligado, a página inicial é a visão desse módulo.
+  const showHome = currentRoute === "overview";
+
+  if (showHome && ENABLED_AXES.length === 1) {
+    view = renderAxisDetailView(ENABLED_AXES[0].id);
+  } else if (showHome) {
+    view = renderOverviewView((route) => navigateTo(route));
+  } else if (currentRoute.startsWith("labs")) {
     const parts = currentRoute.split("/");
     const labId = parts[1] || null;
     view = renderLabsCatalogView(labId);
@@ -159,9 +172,6 @@ function renderApp() {
   }
 
   contentArea.appendChild(view);
-
-  const footer = renderFooter();
-  contentArea.appendChild(footer);
 
   mainContainer.appendChild(contentArea);
   appRoot.appendChild(mainContainer);

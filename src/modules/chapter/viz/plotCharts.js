@@ -1,4 +1,4 @@
-// Variante Observable Plot: curvas de impureza, perfil de ganho e curva treino vs. teste.
+// Observable Plot: curvas de impureza, perfil de ganho e curva treino vs. teste.
 
 import { binaryImpurity } from "../../../engine/decisionTree.js";
 

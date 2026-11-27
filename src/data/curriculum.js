@@ -542,6 +542,22 @@ export const CURRICULUM_AXES = [
 
 export const ALL_AXES = [...EXPERIMENTAL_AXES, ...CURRICULUM_AXES];
 
+// Módulos liberados na interface. Os demais continuam no código, mas sem navegação nem rota.
+// Para reativar um eixo, inclua o id dele; para uma página global, o nome da rota (ex.: "labs").
+export const ENABLED_MODULES = ["exp-data-mining"];
+
+export const ENABLED_AXES = ALL_AXES.filter(a => ENABLED_MODULES.includes(a.id));
+
+export function isRouteEnabled(route = "overview") {
+  if (route === "overview") return true;
+  const [head] = route.split("/");
+  if (head === "axis" || head === "chapter") {
+    const axis = getAxisForRoute(route);
+    return Boolean(axis) && ENABLED_MODULES.includes(axis.id);
+  }
+  return ENABLED_MODULES.includes(head);
+}
+
 // Helper functions para consulta do currículo
 export function getAxisById(axisId) {
   return ALL_AXES.find(a => a.id === axisId || a.slug === axisId || a.number.toString() === axisId);

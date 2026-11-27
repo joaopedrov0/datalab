@@ -1,6 +1,6 @@
 // Módulo de Leitura e Experimentação de Capítulos com KaTeX, Glossário Interativo e Sumário Sticky
 
-import { getChapterById, getAxisById, getAdjacentChapters } from "../../data/curriculum.js";
+import { getChapterById, getAxisById, getAdjacentChapters, isRouteEnabled } from "../../data/curriculum.js";
 import { getLabById } from "../../labs/registry.js";
 import { renderChapterToc } from "../../components/ChapterToc.js";
 import { renderMath } from "../../utils/mathRenderer.js";
@@ -390,7 +390,7 @@ function renderStandardChapter(container, axis, chapter) {
         <div class="space-y-4">
           <div class="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
             <h3 class="text-sm font-bold text-slate-900 dark:text-white">Laboratório Interativo Integrado</h3>
-            <a href="#labs/${labMeta.id}" class="text-xs text-slate-500 hover:underline">Abrir no Hub de Labs &rarr;</a>
+            ${isRouteEnabled("labs") ? `<a href="#labs/${labMeta.id}" class="text-xs text-slate-500 hover:underline">Abrir no Hub de Labs &rarr;</a>` : ""}
           </div>
           <div id="embedded-lab-slot"></div>
         </div>
