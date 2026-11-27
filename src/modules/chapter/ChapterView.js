@@ -10,6 +10,7 @@ import { renderLinearAlgebraChapter } from "./chapters/axis1_cap1_linear_algebra
 import { renderCalculusOptChapter } from "./chapters/axis1_cap2_calculus_opt.js";
 import { renderNeuralNetworksChapter } from "./chapters/axis7_cap1_neural_networks.js";
 import { renderDecisionTreesChapter } from "./chapters/decision-trees/index.js";
+import { renderIntroChapter } from "./chapters/intro/index.js";
 
 export function renderChapterView(chapterId) {
   const container = document.createElement("div");
@@ -34,7 +35,9 @@ export function renderChapterView(chapterId) {
   const { axis, chapter } = chapterData;
 
   // Renderização específica para capítulos canônicos com conteúdo didático completo
-  if (chapter.id === "exp-dm-decision-trees") {
+  if (chapter.id === "exp-dm-intro") {
+    renderIntroChapter(container, axis, chapter);
+  } else if (chapter.id === "exp-dm-decision-trees") {
     renderDecisionTreesChapter(container, axis, chapter);
   } else if (chapter.id === "axis-1-cap-1-linear-algebra") {
     renderLinearAlgebraChapter(container, axis, chapter);

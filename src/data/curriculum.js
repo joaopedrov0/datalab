@@ -18,8 +18,9 @@ export const EXPERIMENTAL_AXES = [
         number: 1,
         title: "Introdução à Mineração de Dados",
         shortDesc: "Consultar ou minerar, as principais tarefas, padrões que surgem por acaso e os desafios da área.",
-        status: "planned",
-        hasLab: false
+        status: "experimental",
+        hasLab: false,
+        isInteractiveFirst: true
       },
       {
         id: "exp-dm-kdd",
