@@ -102,5 +102,28 @@ export async function createAdapter() {
     });
   }
 
-  return { impurityCurve, gainChart, depthCurve };
+  function regressionChart(el, { train, curves, models }) {
+    mount(el, {
+      width: 760,
+      height: 320,
+      marginLeft: 40,
+      x: { label: "x" },
+      y: { label: "y", grid: true },
+      color: { domain: models.map(m => m.name), range: models.map(m => m.color), legend: false },
+      marks: [
+        Plot.ruleY([0], { strokeOpacity: 0.4 }),
+        Plot.dot(train.filter(p => !p.isOutlier), { x: "x", y: "y", r: 3, fill: "#94a3b8" }),
+        Plot.dot(train.filter(p => p.isOutlier), { x: "x", y: "y", r: 5, fill: "#dc2626" }),
+        Plot.line(curves, { x: "x", y: "y", stroke: "name", strokeWidth: 2.2, curve: "step-after" }),
+        Plot.tip(train, Plot.pointer({
+          x: "x",
+          y: "y",
+          title: d => `${d.isOutlier ? "outlier\n" : ""}x = ${d.x.toFixed(2)}\ny = ${d.y.toFixed(2)}`,
+          ...tipStyle()
+        }))
+      ]
+    });
+  }
+
+  return { impurityCurve, gainChart, depthCurve, regressionChart };
 }

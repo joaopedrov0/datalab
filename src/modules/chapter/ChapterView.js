@@ -9,7 +9,7 @@ import { Icons } from "../../components/Icons.js";
 import { renderLinearAlgebraChapter } from "./chapters/axis1_cap1_linear_algebra.js";
 import { renderCalculusOptChapter } from "./chapters/axis1_cap2_calculus_opt.js";
 import { renderNeuralNetworksChapter } from "./chapters/axis7_cap1_neural_networks.js";
-import { renderDecisionTreesChapter } from "./chapters/exp_dm_cap1_decision_trees.js";
+import { renderDecisionTreesChapter } from "./chapters/decision-trees/index.js";
 
 export function renderChapterView(chapterId) {
   const container = document.createElement("div");

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 
 import { loadVizHooks } from "../src/modules/chapter/viz/index.js";
 import { toKeyedHierarchy } from "../src/modules/chapter/viz/treeShared.js";
-import { resolveLayout, layoutHref, clampSlide } from "../src/modules/chapter/layout/slideDeck.js";
+import { clampSlide } from "../src/modules/chapter/shell/slideDeck.js";
 import { binaryImpurity, generatePresetDataset, trainDecisionTree } from "../src/engine/decisionTree.js";
 
 test("Carregamento de D3 e Plot", async (t) => {
@@ -25,19 +25,10 @@ test("Carregamento de D3 e Plot", async (t) => {
   });
 });
 
-test("Teste A/B de layout", async (t) => {
-  await t.test("empilhado é o padrão e a query vem antes do hash", () => {
-    assert.equal(resolveLayout("").id, "stack");
-    assert.equal(resolveLayout("?layout=inexistente").id, "stack");
-    assert.equal(resolveLayout("?layout=slides").id, "slides");
-    assert.equal(layoutHref("slides", "cap"), "?layout=slides#chapter/cap");
-  });
-
-  await t.test("a navegação para nas extremidades", () => {
-    assert.equal(clampSlide(-1, 4), 0);
-    assert.equal(clampSlide(2, 4), 2);
-    assert.equal(clampSlide(4, 4), 3);
-  });
+test("A navegação dos slides para nas extremidades", () => {
+  assert.equal(clampSlide(-1, 4), 0);
+  assert.equal(clampSlide(2, 4), 2);
+  assert.equal(clampSlide(4, 4), 3);
 });
 
 test("Chaves de nó da árvore D3 são estáveis ao aprofundar", () => {

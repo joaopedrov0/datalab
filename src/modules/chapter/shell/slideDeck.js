@@ -1,53 +1,19 @@
-// Modo "passagem de slides" para o painel interativo de um capítulo: uma seção por tela.
-// Teste A/B contra o layout empilhado, ativado por ?layout=slides.
-
-export const LAYOUTS = [
-  { id: "stack", label: "Empilhado" },
-  { id: "slides", label: "Slides" }
-];
-
-export function resolveLayout(search = "") {
-  const requested = new URLSearchParams(search).get("layout");
-  return LAYOUTS.find(l => l.id === requested) || LAYOUTS[0];
-}
-
-// A query vem antes do hash: trocar de layout recarrega a página com o capítulo limpo.
-export function layoutHref(layoutId, chapterId) {
-  return `?layout=${layoutId}#chapter/${chapterId}`;
-}
-
-export function renderLayoutSwitcher(active, chapterId) {
-  const links = LAYOUTS.map(l => {
-    const isActive = l.id === active.id;
-    const cls = isActive
-      ? "bg-indigo-600 text-white font-semibold"
-      : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800";
-    return `<a href="${layoutHref(l.id, chapterId)}" ${isActive ? 'aria-current="true"' : ""} class="px-2 py-1 rounded-md transition-colors ${cls}">${l.label}</a>`;
-  }).join("");
-
-  return `
-    <nav aria-label="Teste A/B de layout" class="inline-flex flex-wrap items-center gap-1 text-[11px]">
-      <span class="font-mono uppercase tracking-wider text-slate-400 mr-1">Layout (A/B)</span>
-      ${links}
-    </nav>
-  `;
-}
+// Passagem de slides do painel interativo de um capítulo: uma seção por tela.
 
 export function clampSlide(index, total) {
   return Math.max(0, Math.min(total - 1, index));
 }
 
 // Dentro destes elementos as setas têm função própria (mover slider, trocar opção).
-const KEYBOARD_OWNERS = "input, select, textarea, [contenteditable='true'], dialog[open]";
+const KEYBOARD_OWNERS = "input, select, textarea, [contenteditable='true']";
 const KEY_STEPS = { ArrowRight: 1, PageDown: 1, ArrowLeft: -1, PageUp: -1 };
 
 export function createSlideDeck(panel, { navSlot, nextChapter, onShow } = {}) {
   const slides = Array.from(panel.querySelectorAll(":scope > section"));
   if (slides.length === 0) return null;
 
-  const titles = slides.map(s => s.querySelector("h3")?.textContent.trim().replace(/^\d+\.\s*/, "") || "");
+  const titles = slides.map(s => (s.querySelector("h3")?.textContent || "").trim().replace(/^\d+\.\s*/, ""));
 
-  panel.classList.remove("space-y-14");
   panel.classList.add("slide-deck");
 
   const bar = document.createElement("div");
@@ -68,7 +34,7 @@ export function createSlideDeck(panel, { navSlot, nextChapter, onShow } = {}) {
   const viewport = document.createElement("div");
   viewport.className = "slide-viewport";
   slides.forEach(slide => {
-    slide.classList.add("slide");
+    slide.classList.add("slide", "fit-scope");
     viewport.appendChild(slide);
   });
   panel.appendChild(viewport);
@@ -111,7 +77,8 @@ export function createSlideDeck(panel, { navSlot, nextChapter, onShow } = {}) {
     if (!step || e.altKey || e.ctrlKey || e.metaKey) return;
     // offsetParent nulo: o painel está oculto (aba de teoria).
     if (panel.offsetParent === null || e.target.closest?.(KEYBOARD_OWNERS)) return;
-    if (document.querySelector("dialog[open]")) return;
+    // Outros diálogos bloqueiam o atalho; a tela cheia dos slides, não.
+    if (document.querySelector("dialog[open]:not([data-slide-fullscreen])")) return;
     e.preventDefault();
     goTo(current + step);
   }
@@ -129,5 +96,5 @@ export function createSlideDeck(panel, { navSlot, nextChapter, onShow } = {}) {
 
   goTo(0);
 
-  return { goTo, get current() { return current; } };
+  return { bar, goTo, get current() { return current; } };
 }

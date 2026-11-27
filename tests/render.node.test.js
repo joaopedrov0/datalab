@@ -60,6 +60,8 @@ class MockElement {
   }
   addEventListener() {}
   setAttribute(k, v) { this.attributes[k] = v; }
+  removeAttribute(k) { delete this.attributes[k]; }
+  prepend(node) { this.children.unshift(node); }
   getAttribute(k) { return this.attributes[k] || ''; }
   classList = {
     add: () => {},
