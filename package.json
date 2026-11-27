@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "test": "node --test tests/engine.node.test.js tests/curriculum.node.test.js tests/viz.node.test.js tests/decision-trees.node.test.js tests/intro.node.test.js && node tests/check_syntax.js && node tests/render.node.test.js"
+    "test": "node --test tests/*.node.test.js && node tests/check_syntax.js"
   },
   "devDependencies": {
     "vitest": "^1.0.0"

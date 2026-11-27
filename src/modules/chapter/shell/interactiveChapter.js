@@ -11,6 +11,7 @@ import { renderMath } from "../../../utils/mathRenderer.js";
 import { initGlossaryTooltips } from "../../../components/GlossaryTooltip.js";
 import { Icons } from "../../../components/Icons.js";
 import { createSlideDeck } from "./slideDeck.js";
+import { keepChartsLegible } from "./legibleCharts.js";
 
 const TAB_BASE = "px-3.5 py-1.5 rounded-md text-xs transition-colors";
 const TAB_ACTIVE = `${TAB_BASE} font-semibold bg-white dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 shadow-sm`;
@@ -232,6 +233,10 @@ export function renderInteractiveChapter(container, axis, chapter, spec) {
       else renderers[index]?.();
     }
   });
+
+  keepChartsLegible(demosPanel);
+  // Na tela cheia o palco muda de pai e deixa de ser observado pelo painel.
+  keepChartsLegible(container.querySelector("#chapter-expand-body"));
 
   // Sem navegador real (testes em Node) não há CDN para carregar.
   if (spec.loadViz && typeof globalThis.window?.location?.origin === "string") activateViz();

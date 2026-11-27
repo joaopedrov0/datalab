@@ -27,8 +27,9 @@ export const EXPERIMENTAL_AXES = [
         number: 2,
         title: "KDD e Preparação de Dados",
         shortDesc: "Seleção, limpeza, transformação e separação entre treino e teste sem vazamento de dados.",
-        status: "planned",
-        hasLab: false
+        status: "experimental",
+        hasLab: false,
+        isInteractiveFirst: true
       },
       {
         id: "exp-dm-decision-trees",
@@ -45,42 +46,45 @@ export const EXPERIMENTAL_AXES = [
         number: 4,
         title: "Floresta Aleatória",
         shortDesc: "Bagging, sorteio de atributos e votação entre várias árvores.",
-        status: "planned",
-        hasLab: false
+        status: "experimental",
+        hasLab: false,
+        isInteractiveFirst: true
       },
       {
         id: "exp-dm-knn",
         number: 5,
         title: "KNN: Vizinhos Mais Próximos",
         shortDesc: "Distâncias, escolha de K, padronização e validação cruzada.",
-        status: "planned",
-        hasLab: false
+        status: "experimental",
+        hasLab: false,
+        isInteractiveFirst: true
       },
       {
         id: "exp-dm-evaluation",
         number: 6,
         title: "Avaliação de Modelos",
         shortDesc: "Matriz de confusão, métricas e como comparar modelos com honestidade.",
-        status: "planned",
-        hasLab: false
+        status: "experimental",
+        hasLab: false,
+        isInteractiveFirst: true
       },
       {
         id: "exp-dm-association-rules",
         number: 7,
         title: "Regras de Associação",
         shortDesc: "Conjuntos frequentes, suporte, confiança e lift em transações.",
-        status: "in_progress",
-        hasLab: true,
-        labId: "apriori-lab"
+        status: "experimental",
+        hasLab: false,
+        isInteractiveFirst: true
       },
       {
         id: "exp-dm-clustering",
         number: 8,
         title: "Agrupamento com K-Means",
         shortDesc: "Segmentação não supervisionada, centroides e escolha do número de grupos.",
-        status: "in_progress",
-        hasLab: true,
-        labId: "kmeans-lab"
+        status: "experimental",
+        hasLab: false,
+        isInteractiveFirst: true
       }
     ]
   }

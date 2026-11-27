@@ -25,6 +25,7 @@ export function createSlideDeck(panel, { navSlot, nextChapter, onShow } = {}) {
         <li><button type="button" data-slide-index="${i}" class="slide-dot" title="${title}" aria-label="Seção ${i + 1}: ${title}">${i + 1}</button></li>
       `).join("")}
     </ol>
+    <span class="slide-counter" aria-live="polite"></span>
     <button type="button" data-slide-step="1" class="slide-arrow" aria-label="Próxima seção">→</button>
     ${nextChapter ? `
       <a href="${nextChapter.href}" class="slide-next-chapter" title="${nextChapter.label}" hidden>Próximo capítulo →</a>
@@ -60,7 +61,12 @@ export function createSlideDeck(panel, { navSlot, nextChapter, onShow } = {}) {
       chapterLink.hidden = !isLast;
       forward.hidden = isLast;
     }
+    const counter = bar.querySelector(".slide-counter");
+    if (counter) counter.textContent = `${current + 1} / ${slides.length}`;
     viewport.scrollTop = 0;
+    // Em telas estreitas a página rola: o novo slide precisa começar à vista.
+    const top = panel.getBoundingClientRect?.().top;
+    if (top < 0 && globalThis.window?.innerWidth < 1024) panel.scrollIntoView({ block: "start", behavior: "auto" });
     // Visualizações que medem a própria largura precisam redesenhar já visíveis.
     onShow?.(current);
   }

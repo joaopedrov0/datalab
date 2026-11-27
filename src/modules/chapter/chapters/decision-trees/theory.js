@@ -11,10 +11,10 @@ export const THEORY_HTML = `
                 As <strong>Árvores de Decisão</strong> nasceram do desejo prático de transformar bases de dados tabulares em regras explícitas do tipo <em>SE–ENTÃO</em>, compreensíveis tanto por estatísticos quanto por médicos, analistas de crédito e gestores. Diferente de modelos baseados em hiperplanos contínuos ou pesos sinápticos distribuídos, a árvore mimetiza o raciocínio diagnóstico sequencial humano: fazer a pergunta mais discriminativa primeiro e restringir as perguntas seguintes de acordo com cada resposta.
               </p>
               <p>
-                O primeiro algoritmo automático de indução em árvore surgiu em 1963 com o <strong>AID (Automatic Interaction Detection)</strong>, desenvolvido por <strong>James N. Morgan</strong> e <strong>John A. Sonquist</strong> na Universidade de Michigan para analisar pesquisas socioeconômicas. Em 1984, os estatísticos <strong>Leo Breiman</strong>, <strong>Jerome Friedman</strong>, <strong>Richard Olshen</strong> e <strong>Charles Stone</strong> consolidaram a formulação moderna com o tratado <a href="https://openlibrary.org/works/OL18354262W/Classification_and_regression_trees" target="_blank" rel="noopener noreferrer" class="text-indigo-600 dark:text-indigo-400 underline"><em>Classification and Regression Trees (CART)</em></a>, introduzindo divisões binárias ortogonais, o Índice de Gini e a poda por complexidade de custo.
+                Um dos primeiros algoritmos automáticos de indução em árvore, muitas vezes citado como o pioneiro, é o <strong>AID (Automatic Interaction Detection)</strong>, publicado em 1963 por <strong>James N. Morgan</strong> e <strong>John A. Sonquist</strong> na Universidade de Michigan para analisar pesquisas socioeconômicas. Em 1984, os estatísticos <strong>Leo Breiman</strong>, <strong>Jerome Friedman</strong>, <strong>Richard Olshen</strong> e <strong>Charles Stone</strong> consolidaram a formulação moderna com o tratado <a href="https://openlibrary.org/works/OL18354262W/Classification_and_regression_trees" target="_blank" rel="noopener noreferrer" class="text-indigo-600 dark:text-indigo-400 underline"><em>Classification and Regression Trees (CART)</em></a>, reunindo em um tratamento unificado as divisões binárias paralelas aos eixos, o Índice de Gini como critério de divisão e a poda por complexidade de custo.
               </p>
               <p>
-                Em paralelo na comunidade de Inteligência Artificial e Aprendizado de Máquina, <strong>J. Ross Quinlan</strong> publicou em 1986 o seminal <a href="https://link.springer.com/article/10.1007/BF00116251" target="_blank" rel="noopener noreferrer" class="text-indigo-600 dark:text-indigo-400 underline"><em>Induction of Decision Trees</em></a> apresentando o algoritmo <strong>ID3</strong> (e posteriormente o <strong>C4.5</strong> em 1993), fundamentando a escolha de atributos na Teoria Matemática da Informação proposta por <strong>Claude Shannon</strong> em 1948 (<a href="https://archive.org/details/bstj27-3-379" target="_blank" rel="noopener noreferrer" class="text-indigo-600 dark:text-indigo-400 underline"><em>A Mathematical Theory of Communication</em></a>).
+                Em paralelo na comunidade de Inteligência Artificial e Aprendizado de Máquina, <strong>J. Ross Quinlan</strong> publicou em 1986 o artigo <a href="https://link.springer.com/article/10.1007/BF00116251" target="_blank" rel="noopener noreferrer" class="text-indigo-600 dark:text-indigo-400 underline"><em>Induction of Decision Trees</em></a>, que descreve o <strong>ID3</strong>, algoritmo que vinha desenvolvendo desde o fim dos anos 1970. Em 1993 apresentou o sucessor, o <strong>C4.5</strong>. Os dois escolhem atributos com medidas baseadas na entropia da teoria da informação de <strong>Claude Shannon</strong>, de 1948 (<a href="https://archive.org/details/bstj27-3-379" target="_blank" rel="noopener noreferrer" class="text-indigo-600 dark:text-indigo-400 underline"><em>A Mathematical Theory of Communication</em></a>).
               </p>
             </section>
 
@@ -26,6 +26,19 @@ export const THEORY_HTML = `
                 Imagine organizar uma triagem hospitalar em que você só pode fazer perguntas binárias como <em>"a pressão sistólica é menor ou igual a 90?"</em> ou <em>"a idade passa de 65 anos?"</em>. Se uma única pergunta separa quase todos os pacientes graves dos estáveis, ela merece ficar no topo da árvore; se ela mistura metade de cada grupo em ambos os lados, é uma pergunta pouco informativa. O ${termHint("particionamento-recursivo")} formaliza essa intuição medindo quão misturado um conjunto está antes e depois de cada corte candidato.
               </p>
 
+              <p>
+                Uma árvore de decisão tem a forma de um fluxograma, e cada parte tem um nome:
+              </p>
+              <ul class="space-y-1.5 list-disc pl-5">
+                <li><strong>Raiz:</strong> o primeiro nó, com a primeira pergunta.</li>
+                <li><strong>Nó interno (ou de decisão):</strong> testa um atributo.</li>
+                <li><strong>Ramo:</strong> um resultado possível do teste.</li>
+                <li><strong>Folha:</strong> um nó que não se divide e entrega a resposta, que é uma classe na classificação ou um valor na regressão.</li>
+                <li><strong>Caminho da raiz até uma folha:</strong> uma regra de decisão completa.</li>
+              </ul>
+              <p>
+                Um nó é <strong>puro</strong> quando todas as suas amostras são da mesma classe. Quanto menor a impureza, mais puro ele é. Gini e entropia costumam escolher cortes iguais ou muito parecidos. O Gini dispensa logaritmos e por isso é um pouco mais barato de calcular. Quando os dois divergem, o resultado depende dos dados, então vale comparar em validação.
+              </p>
               <blockquote class="p-4 rounded-lg bg-slate-100/70 dark:bg-slate-900 border-l-4 border-indigo-500 text-sm space-y-2.5 not-italic">
                 <div class="font-sans font-bold text-xs uppercase tracking-wider text-slate-900 dark:text-white">
                   Decodificação de Notação e Termos
@@ -39,7 +52,7 @@ export const THEORY_HTML = `
               </blockquote>
 
               <p>
-                Para escolher o melhor par $(j^*, s^*)$ em cada nó, algoritmos como ID3/C4.5 utilizam a ${termHint("entropia-shannon")} e maximizam o ${termHint("ganho-informacao")}:
+                Para escolher o melhor par $(j^*, s^*)$ em cada nó, o ID3 usa a ${termHint("entropia-shannon")} e escolhe a divisão de maior ${termHint("ganho-informacao")}. O C4.5 parte do mesmo ganho, mas o divide pela informação gerada pela própria divisão (a <em>razão de ganho</em>), o que reduz a preferência por atributos com muitos valores. O ganho é:
               </p>
 
               <div class="p-4 rounded-lg bg-slate-100/70 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center font-mono text-sm">
@@ -119,7 +132,9 @@ export const THEORY_HTML = `
               </p>
               <ul class="space-y-1.5 list-disc pl-5">
                 <li><code>criterion</code>: <code>"gini"</code> ou <code>"entropy"</code> na classificação; <code>"squared_error"</code> ou <code>"absolute_error"</code> na regressão.</li>
-                <li><code>max_depth</code>, <code>min_samples_split</code> e <code>min_samples_leaf</code>: limites de pré-poda.</li>
+                <li><code>max_depth</code>: número máximo de níveis. Um valor pequeno gera uma árvore rasa, que pode subajustar; um valor grande permite acertar muito o treino e errar mais no teste.</li>
+                <li><code>min_samples_split</code>: mínimo de amostras para um nó poder ser dividido. Valores baixos permitem muitas divisões; valores altos deixam a árvore mais simples.</li>
+                <li><code>min_samples_leaf</code>: mínimo de amostras que cada folha precisa ter.</li>
                 <li><code>ccp_alpha</code>: intensidade da pós-poda por complexidade de custo.</li>
                 <li><code>random_state</code>: fixa a ordem em que os atributos são examinados. Quando dois cortes empatam, como no exemplo do empréstimo, é o que torna o resultado reproduzível.</li>
               </ul>
@@ -150,10 +165,10 @@ plot_tree(arvore, feature_names=list(X.columns), filled=True)</code></pre>
                 6. Aplicações em Mineração de Dados e Limitações
               </h3>
               <p>
-                Na prática da Mineração de Dados e do KDD, árvores de decisão se destacam em domínios auditáveis — como <strong>concessão de crédito</strong> (onde a regulamentação exige justificar recusas), <strong>triagem médica</strong> e <strong>segmentação de risco</strong> — pois permitem rastrear o caminho exato de regras até qualquer veredito.
+                Na prática da Mineração de Dados e do KDD, árvores de decisão se destacam em domínios auditáveis — como <strong>concessão de crédito</strong> (em que pode ser necessário explicar uma recusa), <strong>triagem médica</strong> e <strong>segmentação de risco</strong> — pois permitem rastrear o caminho exato de regras até qualquer veredito.
               </p>
               <p>
-                Suas duas limitações estruturais mais importantes são: (1) <strong>fronteiras estritamente ortogonais</strong> (cortes paralelos aos eixos exigem múltiplos degraus para aproximar fronteiras diagonais ou curvas) e (2) <strong>alta variância</strong> (pequenas perturbações na amostra inicial podem alterar o corte raiz e reconfigurar toda a árvore). É precisamente para superar essa instabilidade que surgem os métodos <em>Ensemble</em> como <strong>Random Forest</strong> e <strong>Gradient Boosting</strong>.
+                Suas duas limitações estruturais mais importantes são: (1) <strong>fronteiras estritamente ortogonais</strong> (cortes paralelos aos eixos exigem múltiplos degraus para aproximar fronteiras diagonais ou curvas) e (2) <strong>alta variância</strong> (pequenas perturbações na amostra inicial podem alterar o corte raiz e reconfigurar toda a árvore). Métodos de <em>ensemble</em> combinam várias árvores. A <strong>Floresta Aleatória</strong> ataca essa instabilidade ao combinar árvores diferentes entre si; o <strong>Gradient Boosting</strong> segue outro caminho e treina árvores em sequência, principalmente para reduzir o erro sistemático.
               </p>
             </section>
 

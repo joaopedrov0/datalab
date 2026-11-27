@@ -8,9 +8,27 @@ import { termHint, initGlossaryTooltips } from "../../components/GlossaryTooltip
 import { Icons } from "../../components/Icons.js";
 import { renderLinearAlgebraChapter } from "./chapters/axis1_cap1_linear_algebra.js";
 import { renderCalculusOptChapter } from "./chapters/axis1_cap2_calculus_opt.js";
-import { renderNeuralNetworksChapter } from "./chapters/axis7_cap1_neural_networks.js";
-import { renderDecisionTreesChapter } from "./chapters/decision-trees/index.js";
 import { renderIntroChapter } from "./chapters/intro/index.js";
+import { renderKddChapter } from "./chapters/kdd/index.js";
+import { renderDecisionTreesChapter } from "./chapters/decision-trees/index.js";
+import { renderRandomForestChapter } from "./chapters/random-forest/index.js";
+import { renderKnnChapter } from "./chapters/knn/index.js";
+import { renderEvaluationChapter } from "./chapters/evaluation/index.js";
+import { renderAssociationRulesChapter } from "./chapters/association-rules/index.js";
+import { renderClusteringChapter } from "./chapters/clustering/index.js";
+import { renderNeuralNetworksChapter } from "./chapters/axis7_cap1_neural_networks.js";
+
+// Capítulos no modelo interativo (shell comum), por id do currículo.
+const INTERACTIVE_CHAPTERS = {
+  "exp-dm-intro": renderIntroChapter,
+  "exp-dm-kdd": renderKddChapter,
+  "exp-dm-decision-trees": renderDecisionTreesChapter,
+  "exp-dm-random-forest": renderRandomForestChapter,
+  "exp-dm-knn": renderKnnChapter,
+  "exp-dm-evaluation": renderEvaluationChapter,
+  "exp-dm-association-rules": renderAssociationRulesChapter,
+  "exp-dm-clustering": renderClusteringChapter
+};
 
 export function renderChapterView(chapterId) {
   const container = document.createElement("div");
@@ -35,10 +53,8 @@ export function renderChapterView(chapterId) {
   const { axis, chapter } = chapterData;
 
   // Renderização específica para capítulos canônicos com conteúdo didático completo
-  if (chapter.id === "exp-dm-intro") {
-    renderIntroChapter(container, axis, chapter);
-  } else if (chapter.id === "exp-dm-decision-trees") {
-    renderDecisionTreesChapter(container, axis, chapter);
+  if (INTERACTIVE_CHAPTERS[chapter.id]) {
+    INTERACTIVE_CHAPTERS[chapter.id](container, axis, chapter);
   } else if (chapter.id === "axis-1-cap-1-linear-algebra") {
     renderLinearAlgebraChapter(container, axis, chapter);
   } else if (chapter.id === "axis-1-cap-2-calculus-opt") {

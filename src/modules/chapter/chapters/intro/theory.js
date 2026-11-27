@@ -21,12 +21,19 @@ export const THEORY_HTML = [
     <p>Imagine o caixa de um mercado. Perguntar quantas vezes o café foi vendido ontem é uma consulta: você sabe o que quer. Perguntar <em>o que costuma sair junto com o quê</em> é diferente, porque há muitos pares possíveis e você não sabe em qual olhar. Mineração de dados é a busca sistemática por padrões úteis nesse tipo de situação.</p>
     <p>Na definição de Fayyad e colegas, o KDD é o processo não trivial de identificar padrões <strong>válidos</strong>, <strong>novos</strong>, <strong>potencialmente úteis</strong> e <strong>compreensíveis</strong>. A mineração é a etapa desse processo em que os algoritmos extraem os padrões. No uso cotidiano, os dois termos às vezes são tratados como sinônimos.</p>
     <p>Para decidir se dois itens aparecem juntos mais do que o esperado, a primeira demonstração compara o que foi observado com o que ocorreria se um item não dependesse do outro:</p>
-    ${formula("\\\\text{razão}(A, B) = \\\\frac{P(A \\\\cap B)}{P(A)\\\\,P(B)}")}
+    ${formula("\\text{razão}(A, B) = \\frac{P(A \\cap B)}{P(A)\\,P(B)}")}
     ${decoding([
       "<strong>$P(A)$ e $P(B)$:</strong> fração dos pedidos que contêm o item $A$ e o item $B$.",
-      "<strong>$P(A \\\\cap B)$:</strong> fração dos pedidos que contêm os dois.",
+      "<strong>$P(A \\cap B)$:</strong> fração dos pedidos que contêm os dois.",
       "<strong>Razão igual a 1:</strong> os itens aparecem juntos tanto quanto se fossem independentes. Acima de 1, aparecem juntos mais vezes. Essa medida se chama <em>lift</em> e volta no capítulo de regras de associação."
     ])}
+    <p>Minerar interessa por três motivos principais: extrair conhecimento útil, prever comportamentos e apoiar decisões e a melhoria de processos. A área combina estatística, aprendizado de máquina, inteligência artificial e bancos de dados, de forma automática ou com acompanhamento de pessoas.</p>
+    <p>As fronteiras entre áreas vizinhas não são rígidas, mas uma distinção prática ajuda:</p>
+    <ul class="space-y-2 list-disc pl-5">
+      <li><strong>Análise de dados:</strong> descreve e visualiza o que está nos dados para responder perguntas.</li>
+      <li><strong>Mineração de dados:</strong> busca padrões em grandes volumes, inclusive os que ninguém formulou antes.</li>
+      <li><strong>Ciência de dados:</strong> termo mais amplo, que inclui análise, modelagem preditiva e o ciclo de colocar resultados em uso.</li>
+    </ul>
     <p>Uma razão alta não prova que existe um padrão. Quando se testam muitos pares com poucos registros, alguns se destacam por acaso. Ela também não diz que comprar um item <em>causa</em> a compra do outro.</p>
   `),
   section("sec-intro-tarefas", "3. Tarefas de Mineração", `
@@ -34,6 +41,7 @@ export const THEORY_HTML = [
     <p>A <strong>detecção de anomalias</strong> procura registros que fogem do padrão e pode ou não usar exemplos rotulados. A <strong>redução de dimensionalidade</strong> representa os dados com menos variáveis, seja para visualizá-los, seja como preparação para outra técnica.</p>
   `),
   section("sec-intro-processo", "4. Onde a Mineração Entra no Processo", `
+    <p>Uma forma de enumerar as etapas de um projeto de mineração é: (1) <strong>coletar e integrar</strong> dados de várias fontes; (2) <strong>pré-processar</strong>, removendo ruídos e inconsistências; (3) <strong>selecionar</strong> os atributos relevantes; (4) <strong>minerar</strong>, aplicando os algoritmos; (5) <strong>avaliar e interpretar</strong> os padrões; e (6) <strong>apresentar e usar</strong> os resultados.</p>
     <p>Um algoritmo só trabalha com o que recebe. Antes dele vêm a <strong>seleção</strong> dos dados relevantes, o <strong>pré-processamento</strong> (valores ausentes, duplicados e inconsistências) e a <strong>transformação</strong> para um formato adequado. Depois vêm a <strong>interpretação</strong> e a <strong>avaliação</strong> dos padrões. O processo não é uma linha reta: um resultado ruim costuma mandar o trabalho de volta a uma etapa anterior. O próximo capítulo percorre essas etapas.</p>
   `),
   section("sec-intro-desafios", "5. Desafios", `
@@ -46,17 +54,31 @@ export const THEORY_HTML = [
       <li><strong>Escolha do algoritmo:</strong> depende da pergunta, dos dados e de como o resultado será avaliado.</li>
     </ul>
     <p>O efeito das dimensões pode ser medido comparando a menor e a maior distância até um ponto de consulta:</p>
-    ${formula("c(d) = \\\\frac{D_{\\\\min}}{D_{\\\\max}} \\\\qquad D = \\\\sqrt{\\\\sum_{j=1}^{d} (x_j - q_j)^2}")}
+    ${formula("c(d) = \\frac{D_{\\min}}{D_{\\max}} \\qquad D = \\sqrt{\\sum_{j=1}^{d} (x_j - q_j)^2}")}
     ${decoding([
       "<strong>$d$:</strong> número de variáveis.",
       "<strong>$x_j$ e $q_j$:</strong> valor da variável $j$ em um ponto da base e no ponto de consulta.",
-      "<strong>$D_{\\\\min}$ e $D_{\\\\max}$:</strong> menor e maior distância encontradas. Quando $c(d)$ se aproxima de 1, o vizinho mais próximo quase não se distingue do mais distante."
+      "<strong>$D_{\\min}$ e $D_{\\max}$:</strong> menor e maior distância encontradas. Quando $c(d)$ se aproxima de 1, o vizinho mais próximo quase não se distingue do mais distante."
     ])}
     <p>Esse comportamento foi analisado por Beyer e colegas em ${link("https://link.springer.com/chapter/10.1007/3-540-49257-7_15", "<em>When Is \"Nearest Neighbor\" Meaningful?</em>")} (1999), sob condições específicas sobre os dados. A demonstração usa pontos uniformes e independentes, um caso desfavorável. Dados reais com estrutura podem manter vizinhanças úteis mesmo com muitas colunas.</p>
   `),
   section("sec-intro-aplicacoes", "6. Aplicações e Ferramentas", `
-    <p>A mineração aparece em marketing (segmentação e recomendação), finanças (risco de crédito e fraude), saúde (apoio ao diagnóstico e demanda hospitalar), educação (risco de evasão) e indústria (previsão de falhas). Em todos os casos, o padrão encontrado apoia uma decisão e precisa ser avaliado no contexto em que será usado.</p>
-    <p>Há ambientes visuais, como Orange, KNIME e ${link("https://ml.cms.waikato.ac.nz/weka/", "Weka")}, e bibliotecas para programação, como pandas e scikit-learn em Python. A ferramenta muda; as perguntas sobre dados, tarefa e avaliação continuam as mesmas.</p>
+    <ul class="space-y-2 list-disc pl-5">
+      <li><strong>Marketing:</strong> segmentar clientes por comportamento de compra, direcionar campanhas, recomendar produtos e analisar a cesta de compras.</li>
+      <li><strong>Finanças:</strong> sinalizar transações suspeitas, estimar o risco de inadimplência na concessão de crédito e modelar séries de preços, com a ressalva de que prever mercados é difícil e incerto.</li>
+      <li><strong>Saúde:</strong> apoiar o diagnóstico a partir de exames, buscar padrões em prontuários e prever a demanda por leitos e medicamentos.</li>
+      <li><strong>Educação:</strong> identificar risco de evasão, perceber cedo dificuldades de aprendizagem e sugerir atividades de reforço.</li>
+      <li><strong>Indústria:</strong> controlar a qualidade e prever falhas.</li>
+    </ul>
+    <p>Em todos os casos, o padrão encontrado apoia uma decisão e precisa ser avaliado no contexto em que será usado.</p>
+    <p>Entre as ferramentas há:</p>
+    <ul class="space-y-2 list-disc pl-5">
+      <li><strong>Ambientes visuais:</strong> Orange, em que se ligam blocos arrastáveis, bom para aprender e prototipar; KNIME, com fluxos visuais que se integram a Python e R; RapidMiner, que cobre da preparação à avaliação sem exigir código; e ${link("https://ml.cms.waikato.ac.nz/weka/", "Weka")}, criado na Nova Zelândia e muito usado no ensino.</li>
+      <li><strong>Programação:</strong> Python com pandas, Matplotlib e scikit-learn, além de bibliotecas de aprendizado profundo.</li>
+      <li><strong>Serviços em nuvem:</strong> como Google BigQuery, Azure Machine Learning e Amazon SageMaker, para volumes grandes com capacidade ajustável.</li>
+      <li><strong>Visualização de negócios:</strong> como Power BI e Tableau.</li>
+    </ul>
+    <p>Planos e recursos dessas ferramentas mudam com o tempo; consulte a documentação antes de escolher. As perguntas sobre dados, tarefa e avaliação continuam as mesmas.</p>
   `),
   section("sec-intro-referencias", "7. Referências Bibliográficas", `
     <ul class="space-y-3 text-sm list-disc pl-5">

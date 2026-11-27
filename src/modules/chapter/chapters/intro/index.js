@@ -5,6 +5,7 @@ import { quizStation } from "../../shell/quizStation.js";
 import { miningStation } from "./stations/mining.js";
 import { tasksStation } from "./stations/tasks.js";
 import { dimensionsStation } from "./stations/dimensions.js";
+import { timelineStation } from "./stations/timeline.js";
 import { THEORY_HTML } from "./theory.js";
 import { SCENARIOS, EXERCISES } from "./exercises.js";
 
@@ -22,6 +23,7 @@ export function introSpec() {
         questions: SCENARIOS
       }),
       dimensionsStation(),
+      timelineStation(),
       quizStation({
         id: "demo-intro-exercicios",
         stageId: "intro-exercises-stage",

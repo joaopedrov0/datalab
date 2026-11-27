@@ -111,9 +111,11 @@ async function testRender() {
     const chapterNN = renderChapterView('axis-7-cap-1-neural-networks');
     console.log('renderChapterView Neural Networks SUCCESS, returned element');
 
-    console.log('Testing renderChapterView (exp-dm-intro)...');
-    renderChapterView('exp-dm-intro');
-    console.log('renderChapterView Intro SUCCESS');
+    const { EXPERIMENTAL_AXES } = await import('../src/data/curriculum.js');
+    for (const chapter of EXPERIMENTAL_AXES[0].chapters) {
+      console.log(`Testing renderChapterView (${chapter.id})...`);
+      renderChapterView(chapter.id);
+    }
 
     console.log('Testing renderChapterView (exp-dm-decision-trees)...');
     const chapterDT = renderChapterView('exp-dm-decision-trees');

@@ -38,7 +38,7 @@ export function impurityStation() {
                 <!-- Fila interativa das 20 amostras -->
                 <div class="space-y-2">
                   <div class="flex items-center justify-between text-xs">
-                    <span class="text-slate-500">Clique em uma amostra para alternar classe (Indigo vs Âmbar):</span>
+                    <span class="text-slate-500">Clique em uma amostra para alternar classe (índigo ou âmbar):</span>
                     <span id="s2-split-summary" class="font-mono font-semibold text-indigo-600 dark:text-indigo-400">Corte entre #10 e #11</span>
                   </div>
                   <div id="s2-dots-row" class="relative p-3 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-1 overflow-x-auto"></div>

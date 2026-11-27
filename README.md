@@ -7,6 +7,14 @@ Plataforma educacional prática e interativa dedicada ao aprendizado de **Ciênc
 
 ---
 
+## Estado Atual: Trilha de Mineração de Dados
+
+No momento a interface mostra apenas a trilha de **Mineração de Dados**, em 8 capítulos: introdução, KDD e preparação de dados, árvores de decisão, floresta aleatória, KNN, avaliação de modelos, regras de associação e agrupamento com K-Means. Cada capítulo tem demonstrações interativas em slides, com tela cheia, e uma aba opcional de texto e teoria.
+
+Os demais módulos continuam no código, mas desativados. Para reativar um deles, inclua o id do eixo ou o nome da rota em `ENABLED_MODULES`, em `src/data/curriculum.js`. O modelo de capítulo interativo está descrito em `.agents/skills/didactic-technical-writing/SKILL.md`.
+
+---
+
 ## Estrutura do Projeto
 
 O currículo é organizado em **10 Eixos Canônicos** fundamentados em normas internacionais (ISO/IEC, NIST) e diretrizes acadêmicas (ACM/IEEE/ASA), integrando:
@@ -41,7 +49,6 @@ npm test
 Ou diretamente via Node.js:
 
 ```bash
-node --test tests/engine.node.test.js tests/curriculum.node.test.js
+node --test tests/*.node.test.js
 node tests/check_syntax.js
-node tests/render.node.test.js
 ```
